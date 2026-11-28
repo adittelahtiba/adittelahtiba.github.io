@@ -7,15 +7,17 @@ import {
   initLoginPage,
   redirectFromIndex,
 } from './auth.js';
-import { escapeHtml, getGreeting, formatDateID, formatRupiah, todayISO } from './utils.js';
+import { escapeHtml, getGreeting, formatDateID, formatDateTimeID, formatRupiah, todayISO } from './utils.js';
 import { showToast, loadingState, emptyState, pageHeader } from './ui.js';
 import { getDashboardFinancial } from './data/financial.js';
 import { renderFinancial } from './modules/financial.js';
 import { renderPurchasing } from './modules/purchasing.js';
 import { renderHousehold } from './modules/household.js';
+import { renderSchedule } from './modules/schedule.js';
+import { getDashboardEvents } from './data/schedule.js';
 import { getDashboardTasks } from './data/household.js';
 
-const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold };
+const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold, schedule: renderSchedule };
 
 export { showToast, loadingState, emptyState, pageHeader };
 
@@ -90,7 +92,7 @@ function renderShell(active, ctx) {
 const SUMMARY_CARDS = [
   { key: 'balance', icon: 'bi-wallet2', label: 'Saldo', note: 'Memuat…' },
   { key: 'transactions', icon: 'bi-receipt', label: 'Pengeluaran Bulan Ini', note: 'Memuat…' },
-  { key: 'events', icon: 'bi-calendar-event', label: 'Agenda Mendatang', note: 'Menunggu modul Time & Schedule' },
+  { key: 'events', icon: 'bi-calendar-event', label: 'Agenda 7 Hari ke Depan', note: 'Memuat…' },
   { key: 'tasks', icon: 'bi-list-check', label: 'Tugas Rumah Aktif', note: 'Memuat…' },
 ];
 
@@ -171,6 +173,13 @@ async function fillDashboardFinancial(root) {
   } catch (error) {
     console.error(error);
     set('tasks', '—', 'Tidak dapat dimuat');
+  }
+  try {
+    const ev = await getDashboardEvents();
+    set('events', String(ev.weekCount), ev.next ? `Berikutnya: ${ev.next.title} · ${formatDateTimeID(ev.next.start_at, ev.next.is_all_day)}` : 'Belum ada agenda mendatang');
+  } catch (error) {
+    console.error(error);
+    set('events', '—', 'Tidak dapat dimuat');
   }
 }
 

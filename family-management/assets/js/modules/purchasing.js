@@ -1,6 +1,6 @@
 // UI modul Purchasing: daftar permintaan, prioritas, detail (item & alternatif), tandai dibeli.
 import * as api from '../data/purchasing.js';
-import { listAccounts, listCategories } from '../data/financial.js';
+import { listAccounts, listCategories, listMembers } from '../data/financial.js';
 import { escapeHtml, formatRupiah, formatDateID, todayISO } from '../utils.js';
 import { emptyState, loadingState, pageHeader, showToast, formModal, infoModal, confirmDialog, dbErrorMessage } from '../ui.js';
 
@@ -31,7 +31,7 @@ const numOrNull = (v) => (v === '' || v === null || v === undefined ? null : Num
 const fmtDate = (d) => (d ? formatDateID(d, { weekday: undefined, month: 'short' }) : '—');
 
 export async function renderPurchasing(root, ctx) {
-  const state = { requests: [], accounts: [], categories: [], group: 'active', priority: '' };
+  const state = { requests: [], accounts: [], categories: [], members: [], group: 'active', priority: '' };
 
   root.innerHTML = `${pageHeader('Purchasing', 'Permintaan dan prioritas pembelian keluarga.')}<div id="purBody"></div>`;
   const body = root.querySelector('#purBody');
@@ -53,8 +53,8 @@ export async function renderPurchasing(root, ctx) {
   async function load() {
     body.innerHTML = loadingState();
     try {
-      const [requests, accounts, categories] = await Promise.all([api.listRequests(), listAccounts(), listCategories()]);
-      Object.assign(state, { requests, accounts, categories });
+      const [requests, accounts, categories, members] = await Promise.all([api.listRequests(), listAccounts(), listCategories(), listMembers()]);
+      Object.assign(state, { requests, accounts, categories, members });
       render();
     } catch (error) {
       body.innerHTML = errorState(error);
@@ -197,7 +197,7 @@ export async function renderPurchasing(root, ctx) {
           ${accounts.length ? '' : '<div class="form-text">Belum ada akun aktif di Financial.</div>'}</div>
         <div id="pRecordFields" class="${accounts.length ? '' : 'd-none'}"><div class="row g-3">
           <div class="col-sm-6"><label class="form-label" for="pAccount">Dibayar dari akun</label>
-            <select class="form-select" id="pAccount" name="account_id" ${accounts.length ? 'required' : ''}>${accounts.map((a) => opt(a.id, a.name)).join('')}</select></div>
+            <select class="form-select" id="pAccount" name="account_id" ${accounts.length ? 'required' : ''}>${accounts.map((a) => opt(a.id, a.owner_id ? `${a.name} · ${state.members.find((m) => m.user_id === a.owner_id)?.full_name ?? ''}` : a.name)).join('')}</select></div>
           <div class="col-sm-6"><label class="form-label" for="pCategory">Kategori</label>
             <select class="form-select" id="pCategory" name="category_id">${opt('', 'Tanpa kategori', !req.category_id)}${expenseCategories(req.category_id).map((c) => opt(c.id, c.name, c.id === req.category_id)).join('')}</select></div></div></div>`,
       onSubmit: async (f) => {

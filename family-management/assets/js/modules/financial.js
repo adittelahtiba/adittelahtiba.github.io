@@ -54,7 +54,8 @@ export async function renderFinancial(root, ctx) {
 
   /* ---------- util ---------- */
   const activeAccounts = () => state.accounts.filter((a) => a.is_active);
-  const accountName = (id) => state.accounts.find((a) => a.id === id)?.name ?? '—';
+  const accountLabel = (a) => (a.owner_id ? `${a.name} · ${memberName(a.owner_id)}` : a.name);
+  const accountName = (id) => { const a = state.accounts.find((x) => x.id === id); return a ? accountLabel(a) : '—'; };
   const categoryName = (id) => (id ? state.categories.find((c) => c.id === id)?.name ?? '—' : 'Tanpa kategori');
   const memberName = (id) => state.members.find((m) => m.user_id === id)?.full_name ?? '—';
   const fmtDate = (d) => formatDateID(d, { weekday: undefined, month: 'short' });
@@ -128,7 +129,7 @@ export async function renderFinancial(root, ctx) {
           <h2 class="section-title">Saldo per Akun</h2>
           ${active.length
             ? `<ul class="list-group list-group-flush">${active.map((b) => `<li class="list-group-item d-flex justify-content-between px-0">
-                <span>${escapeHtml(b.name)} <small class="text-muted">${escapeHtml(ACCOUNT_TYPES[b.account_type] ?? '')}</small></span>
+                <span>${escapeHtml(b.owner_id ? `${b.name} · ${memberName(b.owner_id)}` : b.name)} <small class="text-muted">${escapeHtml(ACCOUNT_TYPES[b.account_type] ?? '')}</small></span>
                 <strong>${escapeHtml(formatRupiah(b.current_balance))}</strong></li>`).join('')}</ul>`
             : emptyState({ icon: 'bi-bank', title: 'Belum ada akun', text: 'Tambahkan akun (bank, tunai, e-wallet) di tab Akun.' })}
         </div></div></div>
@@ -160,7 +161,7 @@ export async function renderFinancial(root, ctx) {
         <div class="col-6 col-md-3"><label class="form-label small mb-1" for="txType">Jenis</label>
           <select class="form-select" id="txType">${opt('', 'Semua', !state.filter.type)}${opt('income', 'Pemasukan', state.filter.type === 'income')}${opt('expense', 'Pengeluaran', state.filter.type === 'expense')}</select></div>
         <div class="col-12 col-md-3"><label class="form-label small mb-1" for="txAccount">Akun</label>
-          <select class="form-select" id="txAccount">${opt('', 'Semua akun', !state.filter.accountId)}${state.accounts.map((a) => opt(a.id, a.name, state.filter.accountId === a.id)).join('')}</select></div>
+          <select class="form-select" id="txAccount">${opt('', 'Semua akun', !state.filter.accountId)}${state.accounts.map((a) => opt(a.id, accountLabel(a), state.filter.accountId === a.id)).join('')}</select></div>
         <div class="col-12 col-md-3 d-flex gap-2 justify-content-md-end">
           <button class="btn btn-navy" type="button" data-action="add-tx"><i class="bi bi-plus-lg me-1"></i>Transaksi</button>
           <button class="btn btn-outline-secondary" type="button" data-action="add-transfer"><i class="bi bi-arrow-left-right me-1"></i>Transfer</button>
@@ -252,7 +253,7 @@ export async function renderFinancial(root, ctx) {
       return;
     }
     const type = tx?.transaction_type ?? 'expense';
-    const accountOptions = state.accounts.filter((a) => a.is_active || a.id === tx?.account_id).map((a) => opt(a.id, a.name, a.id === tx?.account_id)).join('');
+    const accountOptions = state.accounts.filter((a) => a.is_active || a.id === tx?.account_id).map((a) => opt(a.id, accountLabel(a), a.id === tx?.account_id)).join('');
     const { form } = formModal({
       title: tx ? 'Ubah Transaksi' : 'Tambah Transaksi',
       bodyHtml: `
@@ -298,14 +299,14 @@ export async function renderFinancial(root, ctx) {
       showToast('Transfer membutuhkan minimal dua akun aktif.', 'warning');
       return;
     }
-    const options = (skip) => accounts.map((a) => opt(a.id, a.name)).join('');
+    const options = (skip) => accounts.map((a) => opt(a.id, accountLabel(a))).join('');
     formModal({
       title: 'Transfer Antar Akun',
       bodyHtml: `
         <div class="row g-3 mb-3">
           <div class="col-sm-6"><label class="form-label" for="tFrom">Dari akun</label><select class="form-select" id="tFrom" name="from_account_id" required>${options()}</select></div>
           <div class="col-sm-6"><label class="form-label" for="tTo">Ke akun</label>
-            <select class="form-select" id="tTo" name="to_account_id" required>${accounts.map((a, i) => opt(a.id, a.name, i === 1)).join('')}</select></div></div>
+            <select class="form-select" id="tTo" name="to_account_id" required>${accounts.map((a, i) => opt(a.id, accountLabel(a), i === 1)).join('')}</select></div></div>
         <div class="row g-3 mb-3">
           <div class="col-sm-6"><label class="form-label" for="tAmount">Nominal (Rp)</label>
             <input class="form-control" id="tAmount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required>

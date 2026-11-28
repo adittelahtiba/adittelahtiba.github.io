@@ -77,3 +77,17 @@
 - [ ] Belanja: buat daftar, tambah item, centang/uncheck, hapus item; kartu menampilkan progres dan estimasi; Selesai/Aktifkan dan hapus daftar bekerja.
 - [ ] Dashboard: kartu Tugas Rumah Aktif menampilkan jumlah nyata dan catatan terlambat.
 - [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.
+
+## L. Nama akun per pemilik (migration 006)
+- [ ] Buat akun "BCA" dengan pemilik Aditya, lalu "BCA" dengan pemilik Ryka → keduanya berhasil; di pilihan transaksi/transfer tampil "BCA · Aditya" dan "BCA · Ryka".
+- [ ] Buat "BCA" kedua dengan pemilik Aditya → ditolak ("Data dengan nama/nilai yang sama sudah ada").
+
+## M. Modul Time & Schedule (tahap 5)
+- [ ] Migration 007 berhasil; `007_schedule.test.sql` → `PASS S1`–`S4`.
+- [ ] Agenda: buat acara berjam (mis. 5 Des 10.00–13.00) dan acara seharian; jam tampil benar (WIB) setelah dibuka kembali di form Ubah. Selesai < Mulai ditolak.
+- [ ] Filter Mendatang/Lalu; Tandai selesai memindahkan acara ke "Lalu".
+- [ ] Peserta: tambah Ryka (anggota) dan satu tamu; ubah kehadiran; anggota tidak bisa ditambahkan dua kali; hapus acara → peserta ikut hilang.
+- [ ] Target: buat target nominal 50.000.000 capaian 12.500.000 → progres 25%; Perbarui progres ke ≥ target → status Selesai otomatis.
+- [ ] Milestone: tautkan ke target; hapus target → milestone tetap ada; Tandai tercapai bekerja; tanggal lewat ditandai merah.
+- [ ] Dashboard: kartu Agenda menampilkan jumlah 7 hari ke depan dan agenda berikutnya.
+- [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.

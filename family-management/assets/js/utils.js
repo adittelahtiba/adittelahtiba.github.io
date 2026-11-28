@@ -76,3 +76,28 @@ export function monthRange(ym) {
   const pad = (n) => String(n).padStart(2, '0');
   return { start: `${y}-${pad(m)}-01`, next: `${ny}-${pad(nm)}-01` };
 }
+
+/** 'YYYY-MM-DDTHH:mm' (waktu Jakarta, UTC+7 tanpa DST) -> ISO dengan offset. */
+export function toJakartaISO(local) {
+  return local ? `${local}:00+07:00` : null;
+}
+
+/** ISO/timestamptz -> nilai <input type="datetime-local"> (waktu Jakarta). */
+export function toLocalInput(iso) {
+  if (!iso) return '';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(iso));
+  const g = (t) => parts.find((p) => p.type === t).value;
+  return `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}`;
+}
+
+/** Tampilan tanggal (+ jam jika bukan seharian), zona Jakarta. */
+export function formatDateTimeID(iso, allDay = false) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const date = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(d);
+  if (allDay) return date;
+  const time = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(d).replace(':', '.');
+  return `${date}, ${time}`;
+}

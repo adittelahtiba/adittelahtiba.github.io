@@ -38,6 +38,7 @@ export function dbErrorMessage(error) {
   if (error) console.error(error);
   const code = error?.code;
   const msg = String(error?.message || '');
+  if (code === 'P0001' || code === 'P0002') return msg || 'Tindakan tidak dapat diproses.';
   if (code === '42501' || /row-level security|permission denied/i.test(msg)) return 'Anda tidak memiliki izin untuk tindakan ini.';
   if (code === '42P01' || code === 'PGRST205') return 'Tabel belum tersedia. Pastikan semua migration sudah dijalankan.';
   if (code === '23505') return 'Data dengan nama/nilai yang sama sudah ada.';
@@ -132,4 +133,26 @@ export function confirmDialog({ title, text, confirmLabel = 'Hapus', confirmClas
     });
     modal.show();
   });
+}
+
+/** Modal informasi (bukan form). Isi bisa diganti lewat setBody(html). */
+export function infoModal({ title, bodyHtml = '', size = 'modal-lg' }) {
+  const el = document.createElement('div');
+  el.className = 'modal fade';
+  el.tabIndex = -1;
+  el.innerHTML = `<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ${size}"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5">${escapeHtml(title)}</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+    <div class="modal-body" data-role="body">${bodyHtml}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button></div></div></div>`;
+  document.body.appendChild(el);
+  const modal = window.bootstrap.Modal.getOrCreateInstance(el);
+  const body = el.querySelector('[data-role="body"]');
+  el.addEventListener('hidden.bs.modal', () => {
+    modal.dispose();
+    el.remove();
+    el.dispatchEvent(new CustomEvent('closed'));
+  });
+  modal.show();
+  return { el, modal, body, setBody: (html) => { body.innerHTML = html; } };
 }

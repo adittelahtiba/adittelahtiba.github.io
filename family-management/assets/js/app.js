@@ -7,10 +7,15 @@ import {
   initLoginPage,
   redirectFromIndex,
 } from './auth.js';
-import { escapeHtml, getGreeting, formatDateID, formatRupiah } from './utils.js';
+import { escapeHtml, getGreeting, formatDateID, formatRupiah, todayISO } from './utils.js';
 import { showToast, loadingState, emptyState, pageHeader } from './ui.js';
 import { getDashboardFinancial } from './data/financial.js';
 import { renderFinancial } from './modules/financial.js';
+import { renderPurchasing } from './modules/purchasing.js';
+import { renderHousehold } from './modules/household.js';
+import { getDashboardTasks } from './data/household.js';
+
+const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold };
 
 export { showToast, loadingState, emptyState, pageHeader };
 
@@ -86,7 +91,7 @@ const SUMMARY_CARDS = [
   { key: 'balance', icon: 'bi-wallet2', label: 'Saldo', note: 'Memuat…' },
   { key: 'transactions', icon: 'bi-receipt', label: 'Pengeluaran Bulan Ini', note: 'Memuat…' },
   { key: 'events', icon: 'bi-calendar-event', label: 'Agenda Mendatang', note: 'Menunggu modul Time & Schedule' },
-  { key: 'tasks', icon: 'bi-list-check', label: 'Tugas Rumah', note: 'Menunggu modul Household' },
+  { key: 'tasks', icon: 'bi-list-check', label: 'Tugas Rumah Aktif', note: 'Memuat…' },
 ];
 
 function renderDashboard(root, ctx) {
@@ -160,6 +165,13 @@ async function fillDashboardFinancial(root) {
     set('balance', '—', 'Tidak dapat dimuat');
     set('transactions', '—', 'Tidak dapat dimuat');
   }
+  try {
+    const t = await getDashboardTasks(todayISO());
+    set('tasks', String(t.open), t.overdue ? `${t.overdue} terlambat` : 'Tidak ada yang terlambat');
+  } catch (error) {
+    console.error(error);
+    set('tasks', '—', 'Tidak dapat dimuat');
+  }
 }
 
 function renderModulePlaceholder(root, key) {
@@ -192,7 +204,7 @@ async function bootProtectedPage(page) {
       title: 'Akun belum terhubung ke household',
       text: 'Minta administrator menjalankan supabase/setup_household.sql.',
     });
-  } else if (page === 'financial') await renderFinancial(root, ctx);
+  } else if (MODULE_RENDERERS[page]) await MODULE_RENDERERS[page](root, ctx);
   else if (MODULES.some((m) => m.key === page)) renderModulePlaceholder(root, page);
   else root.innerHTML = emptyState({ icon: 'bi-question-circle', title: 'Halaman tidak ditemukan' });
 }

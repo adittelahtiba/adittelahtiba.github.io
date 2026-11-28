@@ -3,7 +3,7 @@
 Aplikasi web untuk Aditya (suami) dan Ryka (istri): satu household, dua akun, data keluarga bersama.
 Stack: HTML/CSS/JavaScript ES Modules (vanilla) · Bootstrap 5.3 · Bootstrap Icons · Supabase (Auth, PostgreSQL, RLS) · GitHub Pages.
 
-**Status: Tahap 2 — modul Financial.** Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
+**Status: Tahap 4 — modul Household** (di atas Financial dan Purchasing). Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
 
 ## Arsitektur singkat
 
@@ -34,11 +34,11 @@ family-management/
 ## 1. Setup Supabase
 
 1. Buat project di <https://supabase.com> (disarankan satu project **development** dulu).
-2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql` (semua aman dijalankan ulang). Jika tahap 1 sudah pernah dijalankan, cukup jalankan 002 lalu 003.
+2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
 3. **Authentication → Providers → Email**: aktifkan. Matikan **Allow new users to sign up** (tidak ada pendaftaran publik).
 4. **Authentication → Users → Add user**: buat dua akun (email + password, centang *Auto Confirm User*).
 5. Buka `supabase/setup_household.sql`, ganti dua email placeholder dengan email akun tadi, lalu jalankan di SQL Editor. Query terakhir menampilkan verifikasi (household, role, nama, email).
-6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) dan `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`) di database development. Semua fixture di-rollback.
+6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), dan `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`) di database development. Semua fixture di-rollback.
 
 ## 2. Konfigurasi project URL & publishable key
 
@@ -88,6 +88,22 @@ Lihat [`TESTING.md`](TESTING.md).
 - Tabel `budgets`, `budget_allocations`, `emergency_funds(+_contributions)`, `financial_obligations`, `obligation_payments` serta view-nya sudah ada di database; UI-nya menyusul.
 - Pola untuk modul berikutnya: tabel baru dengan `household_id uuid not null default private.current_household_id()`, lalu `call private.apply_household_rls('public.nama_tabel');` dan `call private.apply_updated_at(...)`.
 
+## Modul Purchasing
+
+- Daftar permintaan diurutkan otomatis: prioritas (Kritis → Rendah), lalu urgensi, lalu terbaru. Filter kelompok status (Aktif / Dibeli / Ditolak-Batal / Semua) dan prioritas; kartu ringkasan (aktif, estimasi total, mendesak, menunggu anggaran).
+- Detail permintaan: **item** (satu permintaan, banyak barang) dan **perbandingan alternatif** produk/toko. Memilih alternatif memperbarui estimasi harga; hanya satu alternatif boleh terpilih.
+- **Tandai dibeli** memanggil fungsi database `mark_purchase_purchased` yang atomik: mengubah status + (opsional) mencatat pengeluaran di Financial dan menautkan keduanya dalam satu transaksi. Jika pencatatan gagal, status tidak berubah. Berjalan sebagai SECURITY INVOKER sehingga RLS tetap berlaku.
+- Menghapus transaksi atau permintaan tidak memblokir satu sama lain (tautan di-NULL-kan, butuh PostgreSQL 15+).
+- Permintaan yang sudah dibeli dapat dijadikan barang inventaris dari tab Inventaris (modul Household).
+
+## Modul Household
+
+- **Tugas:** penanggung jawab (Aditya/Ryka/bersama), prioritas, tenggat, status; tugas terlambat ditandai. **Tugas berulang** (harian–tahunan): tombol Selesai memanggil fungsi database `complete_household_task` yang atomik — menandai selesai dan membuat tugas berikutnya (tenggat bergeser per interval, tidak pernah di masa lalu, penugasan terbawa).
+- **Inventaris** (`assets`): satu-satunya sumber data aset; modul Asset & Future nanti hanya menampilkan view. Barang dapat ditautkan ke permintaan pembelian berstatus Dibeli (satu aset per permintaan; nama, harga, tanggal terisi otomatis). "Nilai kini" adalah perkiraan manual.
+- **Perawatan:** jadwal servis/perawatan, opsional terkait barang, tandai selesai dengan biaya aktual. Menghapus barang tidak menghapus jadwal (tautan di-NULL-kan).
+- **Belanja:** beberapa daftar, item dicentang saat dibeli, progres dan estimasi total dari view `v_grocery_list_summary`.
+- **Dashboard:** kartu "Tugas Rumah Aktif" memakai data nyata (jumlah terbuka dan terlambat).
+
 ## Tahap berikutnya
 
-Purchasing (menambah FK `transactions.purchase_request_id`), lalu Household, Time & Schedule, dan seterusnya.
+**Time & Schedule** (agenda, target keluarga, milestone, peserta acara). Setelah itu kartu "Agenda Mendatang" di dashboard hidup.

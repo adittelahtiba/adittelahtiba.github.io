@@ -54,3 +54,26 @@
 - [ ] Filter bulan/jenis/akun dan pagination (isi >20 transaksi) berfungsi.
 - [ ] Dashboard: kartu Saldo dan Pengeluaran Bulan Ini menampilkan data nyata ("—" + catatan jika belum ada akun).
 - [ ] Akun nonanggota tidak melihat data apa pun (lihat bagian H).
+
+## J. Modul Purchasing (tahap 3)
+- [ ] Migration 004 berhasil; `004_purchasing.test.sql` → `PASS P1`–`P7`.
+- [ ] Buat permintaan "Kulkas" (Kritis, Segera, estimasi 4.000.000, kategori pengeluaran) dan "Dekorasi" (Rendah, Nanti): Kulkas tampil di atas.
+- [ ] Filter prioritas dan kelompok status bekerja; kartu ringkasan sesuai.
+- [ ] Detail: tambah/hapus item; tambah dua alternatif dengan harga berbeda; Pilih salah satu → baris hijau dan estimasi berubah; tautan produk hanya http/https.
+- [ ] Ubah status ke Disetujui lalu Menunggu Anggaran; status "Dibeli" tidak muncul di form ubah (hanya lewat tombol).
+- [ ] Tandai dibeli dengan "Catat di Financial" aktif: saldo akun berkurang, transaksi muncul di Financial dengan keterangan nama barang, kartu Pengeluaran Bulan Ini di dashboard bertambah.
+- [ ] Tandai dibeli tanpa mencatat: status Dibeli, tidak ada transaksi baru.
+- [ ] Permintaan berstatus final tidak punya tombol Tandai dibeli.
+- [ ] Hapus transaksi di Financial → permintaan tetap Dibeli. Hapus permintaan → transaksi tetap ada.
+- [ ] Pasangan melihat dan dapat mengubah permintaan yang sama dari akunnya; akun nonanggota tidak melihat apa pun.
+
+## K. Modul Household (tahap 4)
+- [ ] Migration 005 berhasil; `005_household.test.sql` → `PASS H1`–`H7`.
+- [ ] Tugas: tambah tugas dengan tenggat kemarin → baris merah dan badge "terlambat"; filter Aktif/Selesai dan penanggung jawab bekerja.
+- [ ] Tugas mingguan: klik Selesai → tugas lama selesai, tugas baru muncul dengan tenggat +7 hari (atau lebih jika sudah lewat), penanggung jawab sama. Tugas sekali: tidak ada tugas baru.
+- [ ] Inventaris: tambah barang; ubah kondisi; kartu jumlah dan total nilai sesuai.
+- [ ] Dari Purchasing, tandai satu permintaan Dibeli → di Inventaris > Tambah Barang muncul pilihan permintaan tersebut; memilihnya mengisi nama/harga/tanggal. Setelah disimpan, permintaan itu tidak muncul lagi di pilihan.
+- [ ] Perawatan: tambah jadwal terkait barang; jadwal lewat tanggal ditandai terlambat; Selesaikan mengisi tanggal dan biaya aktual. Hapus barang → jadwal tetap ada.
+- [ ] Belanja: buat daftar, tambah item, centang/uncheck, hapus item; kartu menampilkan progres dan estimasi; Selesai/Aktifkan dan hapus daftar bekerja.
+- [ ] Dashboard: kartu Tugas Rumah Aktif menampilkan jumlah nyata dan catatan terlambat.
+- [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.

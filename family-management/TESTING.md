@@ -109,3 +109,12 @@
 - [ ] Kontak darurat: tautan telepon terbentuk; ubah/hapus bekerja.
 - [ ] Rencana darurat: tandai ditinjau; ubah/hapus bekerja.
 - [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.
+
+## P. Modul Spiritual (tahap 8)
+- [ ] Migration 010 berhasil; `010_spiritual.test.sql` → `PASS SP1`–`SP4`.
+- [ ] Aktivitas: catat "Tilawah" 30 menit untuk Aditya dan satu aktivitas Bersama; filter bulan dan filter "Untuk" bekerja; kartu ringkasan sesuai.
+- [ ] Aktivitas berstatus Direncanakan → tombol Tandai selesai memindahkannya ke Selesai.
+- [ ] Target: buat "Khatam Al-Quran" 604 halaman; tambah progres 302 → 50%; tambah 302 lagi → status otomatis Tercapai.
+- [ ] Hapus salah satu progres → capaian turun dan status kembali Berjalan.
+- [ ] Target tanpa angka target menampilkan "Terkumpul" tanpa persen.
+- [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.

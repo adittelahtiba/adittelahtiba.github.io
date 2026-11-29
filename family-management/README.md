@@ -3,7 +3,7 @@
 Aplikasi web untuk Aditya (suami) dan Ryka (istri): satu household, dua akun, data keluarga bersama.
 Stack: HTML/CSS/JavaScript ES Modules (vanilla) · Bootstrap 5.3 · Bootstrap Icons · Supabase (Auth, PostgreSQL, RLS) · GitHub Pages.
 
-**Status: Tahap 7 — modul Family Meeting dan Risk** (di atas Financial, Purchasing, Household, Time & Schedule). Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
+**Status: Tahap 8 — modul Spiritual** (di atas Financial, Purchasing, Household, Time & Schedule, Family Meeting, Risk). Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
 
 ## Arsitektur singkat
 
@@ -34,11 +34,11 @@ family-management/
 ## 1. Setup Supabase
 
 1. Buat project di <https://supabase.com> (disarankan satu project **development** dulu).
-2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
+2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql`, `010_spiritual_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
 3. **Authentication → Providers → Email**: aktifkan. Matikan **Allow new users to sign up** (tidak ada pendaftaran publik).
 4. **Authentication → Users → Add user**: buat dua akun (email + password, centang *Auto Confirm User*).
 5. Buka `supabase/setup_household.sql`, ganti dua email placeholder dengan email akun tadi, lalu jalankan di SQL Editor. Query terakhir menampilkan verifikasi (household, role, nama, email).
-6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), dan `009_risk.test.sql` (`PASS R1`…`R4`) di database development. Semua fixture di-rollback.
+6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), `009_risk.test.sql` (`PASS R1`…`R4`), dan `010_spiritual.test.sql` (`PASS SP1`…`SP4`) di database development. Semua fixture di-rollback.
 
 ## 2. Konfigurasi project URL & publishable key
 
@@ -126,6 +126,11 @@ Lihat [`TESTING.md`](TESTING.md).
 - **Kontak Darurat:** tautan `tel:` yang disanitasi.
 - **Rencana Darurat:** langkah-langkah per jenis keadaan; tombol "tandai ditinjau" dan penanda jika lebih dari setahun belum ditinjau.
 
+## Modul Spiritual
+
+- **Aktivitas:** catatan ibadah per bulan (shalat, tilawah, puasa, kajian, sedekah, ibadah bersama) dengan kategori, durasi, status (Direncanakan/Selesai/Terlewat), dan "untuk" siapa (Aditya, Ryka, atau Bersama). Kartu ringkasan: aktivitas selesai, total durasi, hari beribadah, dan yang direncanakan.
+- **Target Ibadah:** target bersatuan (kali, menit, halaman, hari, Rp) dengan periode. Capaian **dihitung database dari riwayat progres** (tidak bisa diubah langsung); mencapai target otomatis menjadi Tercapai, dan menghapus progres membukanya kembali.
+
 ## Tahap berikutnya
 
-Spiritual, Health (RLS privat per pemilik), Family & Social, Career, Parenting, Asset & Future, lalu integrasi dashboard akhir. Opsional: UI Financial untuk anggaran, dana darurat, dan kewajiban.
+Health (RLS privat per pemilik), Family & Social, Career, Parenting, Asset & Future, lalu integrasi dashboard akhir. Opsional: UI Financial untuk anggaran, dana darurat, dan kewajiban.

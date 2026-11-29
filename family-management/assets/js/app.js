@@ -16,10 +16,11 @@ import { renderHousehold } from './modules/household.js';
 import { renderSchedule } from './modules/schedule.js';
 import { renderFamilyMeeting } from './modules/meeting.js';
 import { renderRisk } from './modules/risk.js';
+import { renderSpiritual } from './modules/spiritual.js';
 import { getDashboardEvents } from './data/schedule.js';
 import { getDashboardTasks } from './data/household.js';
 
-const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold, schedule: renderSchedule, 'family-meeting': renderFamilyMeeting, risk: renderRisk };
+const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold, schedule: renderSchedule, 'family-meeting': renderFamilyMeeting, risk: renderRisk, spiritual: renderSpiritual };
 
 export { showToast, loadingState, emptyState, pageHeader };
 

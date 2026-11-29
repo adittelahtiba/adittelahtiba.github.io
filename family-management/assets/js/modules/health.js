@@ -1,5 +1,5 @@
 // Modul Health: data PRIVAT per pemilik. Pasangan hanya melihat yang dibagikan eksplisit.
-import { renderTabbedPage, esc, badge, fmtDate, fmtDateTime, num, sub, selectOptions, stat, labelOf } from './crud.js';
+import { renderTabbedPage, fileCell, esc, badge, fmtDate, fmtDateTime, num, sub, selectOptions, stat, labelOf } from './crud.js';
 import { updateRow } from '../data/common.js';
 import { todayISO } from '../utils.js';
 
@@ -70,13 +70,12 @@ export const renderHealth = (root, ctx) => renderTabbedPage(root, ctx, {
     } },
     { key: 'records', label: 'Catatan Medis', icon: 'bi-file-earmark-medical', cfg: {
       table: 'health_records', noun: 'catatan', addLabel: 'Catatan Baru', order: [['record_date', false]], canEdit: mine,
-      empty: { icon: 'bi-file-earmark-medical', title: 'Belum ada catatan medis', text: 'Simpan ringkasan diagnosis, hasil lab, alergi, atau tindakan.' },
+      empty: { icon: 'bi-file-earmark-medical', title: 'Belum ada catatan medis', text: 'Simpan ringkasan diagnosis, hasil lab, alergi, atau tindakan (berkas opsional).' },
       fields: [{ name: 'title', label: 'Judul', required: true, max: 140 }, { name: 'record_type', label: 'Jenis', type: 'select', options: selectOptions(RECORD_TYPE), default: 'other', col: 'col-sm-6' },
         { name: 'record_date', label: 'Tanggal', type: 'date', required: true, default: todayISO(), col: 'col-sm-6' },
-        { name: 'description', label: 'Keterangan', type: 'textarea', max: 2000 }, shareField],
-      formNote: 'Berkas/dokumen belum dapat diunggah; tulis ringkasannya saja.',
+        { name: 'description', label: 'Keterangan', type: 'textarea', max: 2000 }, { name: 'document_path', label: 'Berkas (opsional)', type: 'file', area: 'health', help: 'Berkas hanya dapat dilihat pasangan bila catatan ini dibagikan. PDF/JPG/PNG/WebP, maks. 10 MB.' }, shareField],
       columns: [{ label: 'Tanggal', cls: 'text-nowrap', render: (r) => esc(fmtDate(r.record_date)) }, { label: 'Catatan', render: (r) => `<div class="fw-bold">${esc(r.title)}</div>${sub(r.description)}` },
-        { label: 'Jenis', render: (r) => labelOf(RECORD_TYPE, r.record_type) }, owner],
+        { label: 'Jenis', render: (r) => labelOf(RECORD_TYPE, r.record_type) }, { label: 'Berkas', render: (r) => fileCell(r.document_path) }, owner],
     } },
   ],
 });

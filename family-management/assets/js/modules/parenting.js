@@ -1,5 +1,5 @@
 // Modul Parenting: rencana, aktivitas, dan (opsional) data anak + catatan perkembangan.
-import { renderTabbedPage, mountSection, esc, fmtDate, rupiah, sub, selectOptions, labelOf, stat, lines } from './crud.js';
+import { renderTabbedPage, mountSection, fileCell, esc, fmtDate, rupiah, sub, selectOptions, labelOf, stat, lines } from './crud.js';
 import { listRows } from '../data/common.js';
 import { updateRow } from '../data/common.js';
 import { todayISO } from '../utils.js';
@@ -67,10 +67,9 @@ export const renderParenting = (root, ctx) => renderTabbedPage(root, ctx, {
       await mountSection(body.querySelector('[data-sub]'), {
         table: 'child_development_records', noun: 'catatan perkembangan', addLabel: 'Catatan Perkembangan', order: [['record_date', false]],
         empty: { icon: 'bi-clipboard2-pulse', title: 'Belum ada catatan perkembangan', text: 'Catat tonggak perkembangan, imunisasi, atau kejadian penting.' },
-        formNote: 'Dokumen belum dapat diunggah; tulis ringkasannya saja.',
         fields: [{ name: 'title', label: 'Judul', required: true, max: 140 }, { name: 'record_date', label: 'Tanggal', type: 'date', required: true, default: todayISO(), col: 'col-sm-6' },
-          { name: 'category', label: 'Kategori', placeholder: 'Imunisasi, Motorik, Bahasa', max: 60, col: 'col-sm-6' }, { name: 'description', label: 'Keterangan', type: 'textarea', max: 2000 }],
-        columns: [{ label: 'Tanggal', cls: 'text-nowrap', render: (r) => esc(fmtDate(r.record_date)) }, { label: 'Catatan', render: (r) => `<div class="fw-bold">${esc(r.title)}</div>${sub(r.category)}<div class="small">${lines(r.description)}</div>` }],
+          { name: 'category', label: 'Kategori', placeholder: 'Imunisasi, Motorik, Bahasa', max: 60, col: 'col-sm-6' }, { name: 'description', label: 'Keterangan', type: 'textarea', max: 2000 }, { name: 'document_path', label: 'Dokumen (opsional)', type: 'file', area: 'children' }],
+        columns: [{ label: 'Tanggal', cls: 'text-nowrap', render: (r) => esc(fmtDate(r.record_date)) }, { label: 'Catatan', render: (r) => `<div class="fw-bold">${esc(r.title)}</div>${sub(r.category)}<div class="small">${lines(r.description)}</div>` }, { label: 'Dokumen', render: (r) => fileCell(r.document_path) }],
       }, { ...env, fixed: { child_id: open.id } });
     } },
   ],

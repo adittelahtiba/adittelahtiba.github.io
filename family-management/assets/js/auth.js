@@ -95,7 +95,7 @@ export async function loadUserContext(session) {
 export async function sendPasswordReset(email) {
   if (!supabase) throw new Error('Supabase belum dikonfigurasi.');
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: path('login.html'),
+    redirectTo: path('reset-password.html'),
   });
   if (error) throw error;
 }
@@ -137,6 +137,43 @@ export async function initLoginPage() {
     toggleBtn.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
   });
 
+  // ----- Lupa password -----
+  const resetForm = document.getElementById('resetForm');
+  const resetEmail = document.getElementById('resetEmail');
+  const resetSubmit = document.getElementById('resetSubmit');
+  const toggleReset = (showReset) => {
+    resetForm.classList.toggle('d-none', !showReset);
+    form.classList.toggle('d-none', showReset);
+    document.getElementById('forgotLink').classList.toggle('d-none', showReset);
+    hideAlert();
+    if (showReset) { resetEmail.value = emailInput.value; resetEmail.focus(); }
+  };
+  document.getElementById('forgotLink').addEventListener('click', () => toggleReset(true));
+  document.getElementById('resetCancel').addEventListener('click', () => toggleReset(false));
+  let resetting = false;
+  resetForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (resetting) return;
+    hideAlert();
+    resetForm.classList.add('was-validated');
+    if (!resetForm.checkValidity()) return;
+    resetting = true;
+    resetSubmit.disabled = true;
+    resetSubmit.querySelector('.spinner-border').classList.remove('d-none');
+    try {
+      await sendPasswordReset(resetEmail.value.trim());
+      // Pesan sama apa pun hasilnya agar tidak membocorkan email mana yang terdaftar.
+      showAlert('Jika email terdaftar, tautan untuk membuat password baru telah dikirim. Periksa kotak masuk (dan folder spam).', 'success');
+      resetForm.classList.remove('was-validated');
+    } catch (error) {
+      showAlert(friendlyAuthError(error).replace('Login gagal.', 'Permintaan gagal.'));
+    } finally {
+      resetting = false;
+      resetSubmit.disabled = false;
+      resetSubmit.querySelector('.spinner-border').classList.add('d-none');
+    }
+  });
+
   let submitting = false;
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -172,4 +209,71 @@ export async function redirectFromIndex() {
   } else {
     location.replace(LOGIN_URL());
   }
+}
+
+/** Logika reset-password.html: terima sesi pemulihan dari tautan email, lalu set password baru. */
+export async function initResetPasswordPage() {
+  const alertBox = document.getElementById('resetAlert');
+  const checking = document.getElementById('resetChecking');
+  const form = document.getElementById('newPasswordForm');
+  const submitBtn = document.getElementById('newPasswordSubmit');
+  const showAlert = (text, type = 'danger') => {
+    alertBox.className = `alert alert-${type}`;
+    alertBox.textContent = text;
+    alertBox.classList.remove('d-none');
+  };
+  if (!isSupabaseConfigured) {
+    checking.classList.add('d-none');
+    showAlert('Supabase belum dikonfigurasi.', 'warning');
+    return;
+  }
+
+  // Dibaca sebelum client sempat menghapus token dari URL.
+  const looksLikeRecovery = /type=recovery/.test(location.hash) || /[?&]code=/.test(location.search);
+  let ready = false;
+  const showForm = () => {
+    if (ready) return;
+    ready = true;
+    checking.classList.add('d-none');
+    form.classList.remove('d-none');
+    document.getElementById('newPassword').focus();
+  };
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY' || (session && looksLikeRecovery && ['SIGNED_IN', 'INITIAL_SESSION'].includes(event))) showForm();
+  });
+  setTimeout(() => {
+    if (ready) return;
+    checking.classList.add('d-none');
+    showAlert('Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru dari halaman masuk ("Lupa password?").');
+  }, 4000);
+
+  let busy = false;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    alertBox.classList.add('d-none');
+    const pw = document.getElementById('newPassword');
+    const confirmPw = document.getElementById('confirmPassword');
+    confirmPw.setCustomValidity(pw.value === confirmPw.value ? '' : 'beda');
+    document.getElementById('confirmFeedback').textContent = pw.value === confirmPw.value ? 'Ulangi password dengan benar.' : 'Password tidak sama.';
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) return;
+    busy = true;
+    submitBtn.disabled = true;
+    submitBtn.querySelector('.spinner-border').classList.remove('d-none');
+    try {
+      const { error } = await supabase.auth.updateUser({ password: pw.value });
+      if (error) throw error;
+      await supabase.auth.signOut();
+      form.classList.add('d-none');
+      showAlert('Password berhasil diubah. Mengalihkan ke halaman masuk…', 'success');
+      setTimeout(() => location.replace(LOGIN_URL()), 1800);
+    } catch (error) {
+      const weak = String(error?.message ?? '').toLowerCase().includes('password');
+      showAlert(weak ? 'Password ditolak: gunakan kombinasi yang lebih kuat/berbeda dari sebelumnya.' : friendlyAuthError(error).replace('Login gagal.', 'Gagal menyimpan password.'));
+      busy = false;
+      submitBtn.disabled = false;
+      submitBtn.querySelector('.spinner-border').classList.add('d-none');
+    }
+  });
 }

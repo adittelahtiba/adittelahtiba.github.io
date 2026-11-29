@@ -147,3 +147,27 @@
 - [ ] Rencana Masa Depan: target 200 jt, terkumpul 50 jt → 25%; tautkan ke Target Keluarga; hapus target keluarga → rencana tetap ada.
 - [ ] Dokumen Aset: kedaluwarsa ≤ 60 hari bertanda kuning, lewat bertanda merah.
 - [ ] Dashboard: kartu Tanggal Penting dan Risiko Tinggi/Kritis terisi; semua kartu menampilkan "—" bukan error bila tabel kosong.
+
+## V. Dashboard "Hari Ini & Terlambat"
+- [ ] Buat tugas rumah bertenggat **hari ini** → muncul di bagian "Hari ini" (badge biru); tugas bertenggat kemarin (belum selesai) muncul di "Terlambat N hari".
+- [ ] Tandai tugas selesai → hilang dari daftar setelah muat ulang.
+- [ ] Agenda hari ini, rapat hari ini, tindak lanjut rapat bertenggat hari ini, kewajiban jatuh tempo hari ini, dan ulang tahun hari ini ikut tampil; klik baris membuka modulnya.
+- [ ] Jadwal kesehatan Aditya hari ini tampil untuk Aditya, **tidak** tampil untuk Ryka (kecuali dibagikan).
+- [ ] Agenda kemarin yang belum ditandai selesai TIDAK muncul sebagai terlambat.
+- [ ] Tanpa item: tampil "Tidak ada yang bertenggat hari ini".
+
+## W. Financial: Anggaran, Dana Darurat, Kewajiban
+- [ ] Anggaran Desember (1–31 Des) + alokasi Makanan 2.000.000; catat pengeluaran Makanan 500.000 bertanggal Desember → Terpakai 500.000 (25%); lewat alokasi → penanda merah.
+- [ ] Dana Darurat: target 30.000.000; setoran 5.000.000 dan penarikan 1.000.000 → saldo 4.000.000; menghapus dana ber-kontribusi ditolak dengan pesan jelas.
+- [ ] Kewajiban: cicilan total 6.000.000, bayar 1.000.000 dua kali → sisa 4.000.000; jatuh tempo lewat bertanda "lewat"; Tandai lunas bekerja.
+
+## X. Unggah berkas (migration 016)
+- [ ] Migration 016 berhasil (bucket `household-files` muncul di Storage, Public = off); `016_storage.test.sql` → `PASS ST1`–`ST3` (di Supabase tabel `storage.objects` sudah ada; jangan jalankan stub).
+- [ ] Dokumen Aset: unggah PDF → tombol Buka membuka berkas; ganti berkas; centang hapus berkas; file > 10 MB atau .exe ditolak dengan pesan jelas.
+- [ ] Catatan Medis (Aditya) dengan berkas: Ryka tidak bisa melihat catatan maupun berkas; setelah dibagikan, Ryka bisa membuka berkas tapi tidak bisa menghapusnya.
+- [ ] Perkembangan Anak: unggah dokumen, buka, hapus catatan → berkas terhapus dari bucket.
+
+## Y. Reset password
+- [ ] Redirect URLs Supabase memuat `.../reset-password.html`.
+- [ ] Login → "Lupa password?" → email → pesan sukses netral; email tiba; tautan membuka halaman password baru; simpan → diarahkan ke login; login dengan password baru berhasil, password lama ditolak.
+- [ ] Membuka `reset-password.html` langsung (tanpa tautan) → pesan "Tautan tidak valid atau sudah kedaluwarsa".

@@ -52,6 +52,21 @@
             <span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span><span class="btn-label">Masuk</span>
           </button>
         </form>
+        <div class="text-center mt-3"><button type="button" id="forgotLink" class="btn btn-link btn-sm p-0">Lupa password?</button></div>
+
+        <form id="resetForm" class="d-none mt-3" novalidate>
+          <h3 class="h6">Atur ulang password</h3>
+          <p class="small text-muted">Masukkan email akun Anda. Jika terdaftar, tautan untuk membuat password baru akan dikirim.</p>
+          <div class="mb-3">
+            <label for="resetEmail" class="form-label">Email</label>
+            <input type="email" class="form-control" id="resetEmail" autocomplete="username" inputmode="email" required>
+            <div class="invalid-feedback">Masukkan alamat email yang valid.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" id="resetSubmit" class="btn btn-navy flex-grow-1"><span class="spinner-border spinner-border-sm d-none me-2" aria-hidden="true"></span><span class="btn-label">Kirim tautan</span></button>
+            <button type="button" id="resetCancel" class="btn btn-outline-secondary">Batal</button>
+          </div>
+        </form>
         <p class="small text-muted text-center mt-4 mb-0">Akun dibuat oleh administrator. Tidak ada pendaftaran publik.</p>
       </div>
     </section>

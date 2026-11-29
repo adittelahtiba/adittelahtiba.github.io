@@ -3,7 +3,7 @@
 Aplikasi web untuk Aditya (suami) dan Ryka (istri): satu household, dua akun, data keluarga bersama.
 Stack: HTML/CSS/JavaScript ES Modules (vanilla) · Bootstrap 5.3 · Bootstrap Icons · Supabase (Auth, PostgreSQL, RLS) · GitHub Pages.
 
-**Status: Tahap 9 — seluruh 12 modul sudah ada** (Financial, Purchasing, Household, Time & Schedule, Family Meeting, Risk, Spiritual, Health, Family & Social, Career, Parenting, Asset & Future) beserta ringkasan dashboard. Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
+**Status: Tahap 10 — seluruh 12 modul + dashboard "Hari Ini", Financial lengkap, unggah berkas, reset password** (Financial, Purchasing, Household, Time & Schedule, Family Meeting, Risk, Spiritual, Health, Family & Social, Career, Parenting, Asset & Future) beserta ringkasan dashboard. Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
 
 ## Arsitektur singkat
 
@@ -34,11 +34,11 @@ family-management/
 ## 1. Setup Supabase
 
 1. Buat project di <https://supabase.com> (disarankan satu project **development** dulu).
-2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql`, `010_spiritual_schema.sql`, `011_health_schema.sql`, `012_family_social_schema.sql`, `013_career_schema.sql`, `014_parenting_schema.sql`, `015_asset_future_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
+2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql`, `010_spiritual_schema.sql`, `011_health_schema.sql`, `012_family_social_schema.sql`, `013_career_schema.sql`, `014_parenting_schema.sql`, `015_asset_future_schema.sql`, `016_storage_files.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
 3. **Authentication → Providers → Email**: aktifkan. Matikan **Allow new users to sign up** (tidak ada pendaftaran publik).
 4. **Authentication → Users → Add user**: buat dua akun (email + password, centang *Auto Confirm User*).
 5. Buka `supabase/setup_household.sql`, ganti dua email placeholder dengan email akun tadi, lalu jalankan di SQL Editor. Query terakhir menampilkan verifikasi (household, role, nama, email).
-6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), `009_risk.test.sql` (`PASS R1`…`R4`), `010_spiritual.test.sql` (`PASS SP1`…`SP4`), `011_health.test.sql` (`PASS HL1`…`HL3`), `012_family_social.test.sql` (`PASS FS1`…`FS3`), `013_career.test.sql` (`PASS CR1`…`CR3`), `014_parenting.test.sql` (`PASS PA1`…`PA2`), dan `015_asset_future.test.sql` (`PASS AF1`…`AF3`) di database development. Semua fixture di-rollback.
+6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), `009_risk.test.sql` (`PASS R1`…`R4`), `010_spiritual.test.sql` (`PASS SP1`…`SP4`), `011_health.test.sql` (`PASS HL1`…`HL3`), `012_family_social.test.sql` (`PASS FS1`…`FS3`), `013_career.test.sql` (`PASS CR1`…`CR3`), `014_parenting.test.sql` (`PASS PA1`…`PA2`), `015_asset_future.test.sql` (`PASS AF1`…`AF3`), dan `016_storage.test.sql` (`PASS ST1`…`ST3`) di database development. Semua fixture di-rollback.
 
 ## 2. Konfigurasi project URL & publishable key
 
@@ -68,13 +68,13 @@ Buka <http://localhost:8080/>.
 1. Buat repository (mis. `family-management`) dan push seluruh isi folder ini (file `.nojekyll` ikut).
 2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**, pilih branch `main`, folder `/ (root)`.
 3. Tunggu selesai, lalu buka `https://<username>.github.io/family-management/`.
-4. Di Supabase **Authentication → URL Configuration**, set **Site URL** ke alamat GitHub Pages tersebut dan tambahkan ke **Redirect URLs** (diperlukan untuk reset password di tahap berikutnya).
+4. Di Supabase **Authentication → URL Configuration**, set **Site URL** ke alamat GitHub Pages tersebut dan tambahkan ke **Redirect URLs** (diperlukan untuk reset password). **Tambahkan juga `https://USERNAME.github.io/NAMA-REPO/reset-password.html` ke Redirect URLs** agar tautan reset password berfungsi.
 
 > Repo publik boleh berisi publishable key. Data tetap terlindungi RLS, tetapi pastikan RLS selalu aktif di setiap tabel baru.
 
-## Reset password (tahap berikutnya)
+## Reset password
 
-`auth.js` sudah memiliki `sendPasswordReset(email)`. Belum ada UI karena halaman penerima tautan reset belum dibuat; sementara itu password bisa diganti dari Supabase Dashboard.
+Di halaman masuk, "Lupa password?" mengirim tautan ke email. Tautan membuka `reset-password.html` untuk membuat password baru (min. 8 karakter), lalu Anda diarahkan ke halaman masuk. Pesan konfirmasi sama apa pun hasilnya (tidak membocorkan email yang terdaftar). Syarat: URL `reset-password.html` ada di **Redirect URLs** Supabase (lihat bagian 4), dan email di project Supabase dapat terkirim (layanan email bawaan Supabase dibatasi laju; untuk pemakaian rutin sebaiknya SMTP sendiri).
 
 ## Testing
 
@@ -157,6 +157,20 @@ Lihat [`TESTING.md`](TESTING.md).
 
 Kartu: Saldo, Pengeluaran Bulan Ini, Agenda 7 Hari, Tugas Rumah Aktif, Tanggal Penting 30 Hari, Risiko Tinggi/Kritis.
 
+## Dashboard "Hari Ini & Terlambat"
+
+Menggabungkan dari semua modul: **tenggat** (tugas rumah, perawatan, tindak lanjut rapat, mitigasi & tinjauan risiko, kewajiban, rencana beli, milestone, target keluarga/karier/masa depan, pembelajaran, rencana parenting, dokumen kedaluwarsa) yang jatuh tempo hari ini (atau terlambat bila sebelum hari ini dan belum selesai), serta **yang terjadwal hari ini** (agenda, rapat, kegiatan sosial, ibadah & aktivitas parenting terencana, jadwal/janji kesehatan Anda, tanggal penting). Yang terjadwal tetapi sudah lewat tidak dihitung "terlambat". Data kesehatan pasangan yang tidak dibagikan tidak muncul (RLS). Bila satu sumber gagal dimuat, sisanya tetap tampil dengan peringatan.
+
+## Financial: Anggaran, Dana Darurat, Kewajiban
+
+- **Anggaran:** alokasi per kategori pengeluaran; "terpakai" dihitung dari transaksi pengeluaran pada rentang tanggal (view `v_budget_progress`), dengan penanda melebihi anggaran.
+- **Dana Darurat:** saldo = setoran − penarikan dari riwayat kontribusi. Pencatatan ini tidak mengubah saldo akun.
+- **Kewajiban:** sisa = total − pembayaran tercatat; penanda lewat jatuh tempo; "Tandai lunas". Pembayaran hanya pencatatan (catat juga pengeluarannya di Transaksi).
+
+## Unggah berkas
+
+Bucket privat `household-files` (dibuat migration 016; maks 10 MB; PDF/JPG/PNG/WebP). Dipakai di Dokumen Aset, Catatan Medis, dan Perkembangan Anak. Akses ditegakkan RLS pada path berkas: berkas kesehatan hanya untuk pemilik (pasangan dapat membukanya hanya bila catatannya dibagikan); berkas lain untuk anggota household. Berkas dibuka lewat tautan bertanda tangan 2 menit. Berkas yatim akibat penghapusan beruntun (mis. menghapus data anak) tidak dibersihkan otomatis. Untuk uji lokal tanpa Supabase gunakan `supabase/tests/stubs/storage_stub.sql` (jangan dijalankan di Supabase).
+
 ## Ide pengembangan lanjutan
 
-UI Financial untuk anggaran, dana darurat, dan kewajiban; unggah berkas dengan Supabase Storage (kebijakan bucket per household); reset password; notifikasi pengingat.
+Notifikasi pengingat (push/email) membutuhkan layanan terjadwal di server (mis. Supabase Edge Function + cron) dan belum ada; saat ini pengingat berupa daftar "Hari Ini & Terlambat" di dashboard. Kandidat lain: pembayaran kewajiban yang otomatis membuat transaksi, pembersihan berkas yatim, ekspor data.

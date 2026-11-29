@@ -1,6 +1,7 @@
 // UI modul Financial: Ringkasan, Transaksi (+ transfer), Akun, Kategori.
 import * as api from '../data/financial.js';
 import { escapeHtml, formatRupiah, formatDateID, currentMonth, todayISO } from '../utils.js';
+import { renderBudgets, renderFunds, renderObligations } from './financial-plan.js';
 import { emptyState, loadingState, pageHeader, showToast, formModal, confirmDialog, dbErrorMessage } from '../ui.js';
 
 const ACCOUNT_TYPES = { bank: 'Bank', cash: 'Tunai', e_wallet: 'E-Wallet', other: 'Lainnya' };
@@ -18,6 +19,9 @@ const TABS = [
   { key: 'transactions', label: 'Transaksi', icon: 'bi-receipt' },
   { key: 'accounts', label: 'Akun', icon: 'bi-bank' },
   { key: 'categories', label: 'Kategori', icon: 'bi-tags' },
+  { key: 'budgets', label: 'Anggaran', icon: 'bi-clipboard-data' },
+  { key: 'funds', label: 'Dana Darurat', icon: 'bi-safe' },
+  { key: 'obligations', label: 'Kewajiban', icon: 'bi-receipt-cutoff' },
 ];
 
 const opt = (value, label, selected = false) =>
@@ -42,6 +46,8 @@ export async function renderFinancial(root, ctx) {
     balances: [],
     categories: [],
     members: [],
+    planPage: { open: null },
+    planUi: {},
   };
 
   root.innerHTML = `${pageHeader('Financial', 'Pemasukan, pengeluaran, akun, dan kondisi keuangan keluarga.')}
@@ -83,7 +89,11 @@ export async function renderFinancial(root, ctx) {
   async function show() {
     tabs.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
     body.innerHTML = loadingState();
-    const renderers = { summary: renderSummary, transactions: renderTransactions, accounts: renderAccounts, categories: renderCategories };
+    const planEnv = { members: state.members, userId: ctx.user?.id, state: state.planUi, ctx, page: state.planPage, refresh: show };
+    const renderers = {
+      summary: renderSummary, transactions: renderTransactions, accounts: renderAccounts, categories: renderCategories,
+      budgets: () => renderBudgets(body, planEnv), funds: () => renderFunds(body, planEnv), obligations: () => renderObligations(body, planEnv),
+    };
     try {
       await renderers[state.tab]();
     } catch (error) {
@@ -97,6 +107,7 @@ export async function renderFinancial(root, ctx) {
     const btn = e.target.closest('[data-tab]');
     if (!btn || btn.dataset.tab === state.tab) return;
     state.tab = btn.dataset.tab;
+    state.planPage.open = null;
     state.page = 1;
     show();
   });

@@ -1,5 +1,5 @@
 // Modul Asset & Future: investasi (modal vs transaksi vs valuasi), rencana masa depan, dokumen aset.
-import { renderTabbedPage, mountSection, esc, fmtDate, rupiah, num, sub, selectOptions, labelOf, stat, bar } from './crud.js';
+import { renderTabbedPage, mountSection, fileCell, esc, fmtDate, rupiah, num, sub, selectOptions, labelOf, stat, bar } from './crud.js';
 import { listRows, updateRow } from '../data/common.js';
 import { todayISO } from '../utils.js';
 
@@ -81,14 +81,15 @@ export const renderAssetFuture = (root, ctx) => renderTabbedPage(root, ctx, {
     { key: 'documents', label: 'Dokumen Aset', icon: 'bi-file-earmark-text', cfg: {
       table: 'asset_documents', noun: 'dokumen', addLabel: 'Dokumen Baru', order: [['expiry_date', true], ['created_at', false]], size: 'modal-lg',
       loadOptions: async () => ({ asset_id: (await listRows('assets', { order: [['name', true]] })).map((a) => ({ value: a.id, label: a.name })) }),
-      intro: 'Ini register dokumen (nama, jenis, tanggal kedaluwarsa, dan lokasi penyimpanan). Berkas belum dapat diunggah ke aplikasi.',
+      intro: 'Register dokumen: nama, jenis, tanggal kedaluwarsa, lokasi penyimpanan fisik, dan (opsional) berkas digital (PDF/gambar, maks. 10 MB).',
       empty: { icon: 'bi-file-earmark-text', title: 'Belum ada dokumen', text: 'Catat sertifikat, STNK, polis, atau garansi beserta tanggal kedaluwarsanya.' },
       summary: (rows) => stat('bi-exclamation-triangle', 'Segera Berakhir', rows.filter((r) => r.expiry_date && daysTo(r.expiry_date) >= 0 && daysTo(r.expiry_date) <= 60).length, '≤ 60 hari')
         + stat('bi-x-octagon', 'Sudah Kedaluwarsa', rows.filter((r) => r.expiry_date && daysTo(r.expiry_date) < 0).length),
       fields: [{ name: 'document_name', label: 'Nama dokumen', required: true, max: 140 }, { name: 'document_type', label: 'Jenis', placeholder: 'STNK, Polis, Sertifikat, Garansi', max: 60, col: 'col-sm-6' },
         { name: 'asset_id', label: 'Terkait aset (Household)', type: 'ref', col: 'col-sm-6' }, { name: 'expiry_date', label: 'Kedaluwarsa', type: 'date', col: 'col-sm-6' },
-        { name: 'storage_path', label: 'Lokasi penyimpanan', placeholder: 'mis. Map biru lemari kamar / Google Drive', max: 300, col: 'col-sm-6' }, { name: 'notes', label: 'Catatan', max: 300 }],
+        { name: 'storage_path', label: 'Lokasi penyimpanan fisik', placeholder: 'mis. Map biru lemari kamar', max: 300, col: 'col-sm-6' }, { name: 'file_path', label: 'Berkas digital (opsional)', type: 'file', area: 'assets' }, { name: 'notes', label: 'Catatan', max: 300 }],
       columns: [{ label: 'Dokumen', render: (r, env) => `<div class="fw-bold">${esc(r.document_name)}</div>${sub(r.document_type, env.opts.asset_id?.find((o) => o.value === r.asset_id)?.label, r.storage_path)}` },
+        { label: 'Berkas', render: (r) => fileCell(r.file_path) },
         { label: 'Kedaluwarsa', render: (r) => { if (!r.expiry_date) return '—'; const d = daysTo(r.expiry_date); return `${esc(fmtDate(r.expiry_date))} ${d < 0 ? '<span class="badge text-bg-danger">Kedaluwarsa</span>' : d <= 60 ? `<span class="badge text-bg-warning">${d} hari lagi</span>` : ''}`; } }],
     } },
   ],

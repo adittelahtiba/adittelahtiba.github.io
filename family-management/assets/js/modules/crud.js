@@ -2,6 +2,7 @@
 import { listRows, getRow, createRow, updateRow, deleteRow } from '../data/common.js';
 import { listMembers } from '../data/financial.js';
 import { escapeHtml, formatDateID, formatDateTimeID, formatRupiah, toJakartaISO, toLocalInput, todayISO } from '../utils.js';
+import { uploadFile, removeFiles, openFile, fileDisplayName, ACCEPT } from '../data/storage.js';
 import { emptyState, loadingState, pageHeader, showToast, formModal, confirmDialog, dbErrorMessage } from '../ui.js';
 
 /* ---------- helper tampilan (dipakai modul) ---------- */
@@ -21,6 +22,7 @@ export const stat = (icon, label, value, note = '', col = 'col-6 col-lg-3') => `
   <div class="stat-icon"><i class="bi ${icon}"></i></div><div class="stat-label">${escapeHtml(label)}</div>
   <div class="stat-value">${escapeHtml(String(value))}</div><div class="stat-note">${escapeHtml(note)}</div></div></div></div>`;
 export const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
+export const fileCell = (path) => (path ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-file="${escapeHtml(path)}"><i class="bi bi-paperclip me-1"></i>Buka</button>` : '');
 export const bad = (msg) => Object.assign(new Error('validasi'), { userMessage: msg });
 
 /** Pasangan [label, warna] -> opsi select: { value: [label, color] } */
@@ -32,7 +34,7 @@ function fieldHtml(f, value, env) {
   const v = value ?? f.default ?? '';
   const req = f.required ? ' required' : '';
   const feedback = f.required ? `<div class="invalid-feedback">${escapeHtml(f.label)} wajib diisi.</div>` : '';
-  const help = f.help ? `<div class="form-text">${escapeHtml(f.help)}</div>` : '';
+  const help = (f.help || f.type === 'file') ? `<div class="form-text">${escapeHtml(f.help ?? 'PDF, JPG, PNG, atau WebP; maksimal 10 MB.')}</div>` : '';
   let control;
   switch (f.type) {
     case 'textarea':
@@ -51,6 +53,10 @@ function fieldHtml(f, value, env) {
       const blank = f.type === 'select' ? (f.nullable ? opt('', f.blankLabel ?? '—', !v) : '') : (f.required ? opt('', '— Pilih —', !v) : opt('', f.blankLabel ?? '— Tidak ada —', !v));
       control = `<select class="form-select" id="${id}" name="${f.name}"${req}>${blank}${items.map((o) => opt(o.value, o.label, String(o.value) === String(v))).join('')}</select>`; break;
     }
+    case 'file':
+      control = `<input class="form-control" id="${id}" name="${f.name}" type="file" accept="${ACCEPT}">
+        ${value ? `<div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="${id}__rm" name="${f.name}__remove"><label class="form-check-label" for="${id}__rm">Hapus berkas saat ini (${escapeHtml(fileDisplayName(value))})</label></div>` : ''}`;
+      break;
     case 'checkbox':
       return `<div class="${f.col ?? 'col-12'}"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="${id}" name="${f.name}"${value ?? f.default ? ' checked' : ''}>
         <label class="form-check-label" for="${id}">${escapeHtml(f.label)}</label></div>${help}</div>`;
@@ -114,6 +120,9 @@ export async function mountSection(container, cfg, env) {
         <td class="text-end text-nowrap">${actions.filter((a) => !a.when || a.when(r, env)).map((a) => btn(a.action, r.id, a.icon, a.cls, a.label)).join('')}${editable(r) ? btn('edit', r.id, 'bi-pencil', 'secondary', 'Ubah') + btn('delete', r.id, 'bi-trash', 'danger', 'Hapus') : ''}</td></tr>`).join('')}
       </tbody></table></div>` : emptyState({ icon: cfg.empty?.icon ?? 'bi-inbox', title: cfg.empty?.title ?? 'Belum ada data', text: cfg.empty?.text ?? '' })}</div></div>`;
 
+  container.querySelectorAll('[data-file]').forEach((b) => b.addEventListener('click', async () => {
+    try { await openFile(b.dataset.file); } catch (err) { showToast(dbErrorMessage(err), 'danger'); }
+  }));
   container.querySelector('[data-owner]')?.addEventListener('change', (e) => { env.state[`owner:${cfg.table}`] = e.target.value; env.refresh(); });
   container.querySelector('[data-add]')?.addEventListener('click', () => openForm(null));
 
@@ -123,7 +132,7 @@ export async function mountSection(container, cfg, env) {
     if (b.dataset.action === 'edit') {
       try { openForm(cfg.source ? await getRow(cfg.table, row.id) : row); } catch (err) { showToast(dbErrorMessage(err), 'danger'); }
     } else if (b.dataset.action === 'delete') {
-      if (await confirmDialog({ title: `Hapus ${cfg.noun ?? 'data'}?`, text: cfg.deleteNote ?? 'Tindakan ini tidak dapat dibatalkan.' })) await guard(() => deleteRow(cfg.table, row.id), 'Data dihapus.');
+      if (await confirmDialog({ title: `Hapus ${cfg.noun ?? 'data'}?`, text: cfg.deleteNote ?? 'Tindakan ini tidak dapat dibatalkan.' })) await guard(async () => { await deleteRow(cfg.table, row.id); await removeFiles(cfg.fields.filter((f) => f.type === 'file').map((f) => row[f.name])); }, 'Data dihapus.');
     } else {
       const a = actions.find((x) => x.action === b.dataset.action);
       if (a) await a.run(row, { ...env, guard });
@@ -137,10 +146,27 @@ export async function mountSection(container, cfg, env) {
       bodyHtml: `<div class="row g-3">${fields.map((f) => fieldHtml(f, row ? row[f.name] : undefined, env)).join('')}</div>${cfg.formNote ? `<p class="small text-muted mt-3 mb-0">${escapeHtml(cfg.formNote)}</p>` : ''}`,
       onSubmit: async (form) => {
         const payload = {};
-        fields.forEach((f) => { payload[f.name] = readField(f, form); });
+        fields.filter((f) => f.type !== 'file').forEach((f) => { payload[f.name] = readField(f, form); });
         if (cfg.validate) cfg.validate(payload, row);
-        if (row) await updateRow(cfg.table, row.id, payload);
-        else await createRow(cfg.table, { ...payload, ...(env.fixed ?? {}) });
+        // Berkas: unggah dulu; bila penyimpanan baris gagal, berkas baru dibersihkan.
+        const uploaded = []; const obsolete = [];
+        try {
+          for (const f of fields.filter((x) => x.type === 'file')) {
+            const file = form.elements[f.name].files[0];
+            const remove = form.elements[`${f.name}__remove`]?.checked;
+            if (file) {
+              const path = await uploadFile({ householdId: env.ctx?.membership?.household_id, area: f.area, userId: env.userId, file });
+              uploaded.push(path); payload[f.name] = path;
+              if (row?.[f.name]) obsolete.push(row[f.name]);
+            } else if (remove && row?.[f.name]) { payload[f.name] = null; obsolete.push(row[f.name]); }
+          }
+          if (row) await updateRow(cfg.table, row.id, payload);
+          else await createRow(cfg.table, { ...payload, ...(env.fixed ?? {}) });
+        } catch (err) {
+          await removeFiles(uploaded);
+          throw err;
+        }
+        await removeFiles(obsolete);
         showToast(row ? 'Perubahan disimpan.' : 'Data ditambahkan.');
         await env.refresh();
       },

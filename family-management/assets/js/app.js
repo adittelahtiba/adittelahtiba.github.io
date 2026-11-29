@@ -5,10 +5,11 @@ import {
   loadUserContext,
   signOut,
   initLoginPage,
+  initResetPasswordPage,
   redirectFromIndex,
 } from './auth.js';
 import { escapeHtml, getGreeting, formatDateID, formatDateTimeID, formatRupiah, todayISO } from './utils.js';
-import { showToast, loadingState, emptyState, pageHeader } from './ui.js';
+import { showToast, loadingState, emptyState, pageHeader, dbErrorMessage } from './ui.js';
 import { getDashboardFinancial } from './data/financial.js';
 import { renderFinancial } from './modules/financial.js';
 import { renderPurchasing } from './modules/purchasing.js';
@@ -23,6 +24,7 @@ import { renderCareer } from './modules/career.js';
 import { renderParenting } from './modules/parenting.js';
 import { renderAssetFuture } from './modules/asset-future.js';
 import { listRows } from './data/common.js';
+import { loadToday } from './data/today.js';
 import { getDashboardEvents } from './data/schedule.js';
 import { getDashboardTasks } from './data/household.js';
 
@@ -152,14 +154,37 @@ function renderDashboard(root, ctx) {
       </div>
     </section>
 
-    <section aria-label="Aktivitas">
-      <h2 class="section-title">Aktivitas Terbaru</h2>
-      <div class="card"><div class="card-body">${emptyState({
-        icon: 'bi-clock-history',
-        title: 'Belum ada aktivitas',
-        text: 'Riwayat aktivitas keluarga akan tampil di sini setelah modul-modul diimplementasikan.',
-      })}</div></div>
+    <section aria-label="Hari ini" data-today>
+      <h2 class="section-title">Hari Ini &amp; Terlambat</h2>
+      <div class="card"><div class="card-body" data-today-body>${loadingState()}</div></div>
     </section>`;
+}
+
+async function fillToday(root) {
+  const box = root.querySelector('[data-today-body]');
+  if (!box) return;
+  const modLabel = (key) => MODULES.find((m) => m.key === key);
+  const row = (i, overdue) => {
+    const m = modLabel(i.module);
+    const days = overdue ? Math.round((Date.parse(`${todayISO()}T00:00:00Z`) - Date.parse(`${i.date}T00:00:00Z`)) / 86400000) : 0;
+    const time = i.at ? new Date(i.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).replace(':', '.') : '';
+    return `<a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="${path(m.href)}">
+      <i class="bi ${m.icon} fs-5 text-muted"></i>
+      <div class="flex-grow-1"><div class="fw-bold">${escapeHtml(i.title)}</div><small class="text-muted">${escapeHtml(i.label)}${time ? ` · ${time}` : ''}</small></div>
+      ${overdue ? `<span class="badge text-bg-danger">Terlambat ${days} hari</span>` : '<span class="badge text-bg-primary">Hari ini</span>'}</a>`;
+  };
+  const group = (title, items, overdue) => (items.length ? `<h3 class="h6 text-muted mt-3 mb-2">${title} (${items.length})</h3>
+    <div class="list-group">${items.slice(0, 25).map((i) => row(i, overdue)).join('')}</div>${items.length > 25 ? `<div class="small text-muted mt-1">dan ${items.length - 25} lainnya</div>` : ''}` : '');
+  try {
+    const t = await loadToday();
+    const warn = t.failed ? `<div class="alert alert-warning small mb-0 mt-3"><i class="bi bi-exclamation-triangle me-1"></i>${t.failed} sumber data tidak dapat dimuat; daftar mungkin belum lengkap.</div>` : '';
+    box.innerHTML = t.overdue.length || t.today.length
+      ? `${group('Terlambat', t.overdue, true)}${group('Hari ini', t.today, false)}${warn}`
+      : `${emptyState({ icon: 'bi-check2-circle', title: 'Tidak ada yang bertenggat hari ini', text: 'Tugas, kewajiban, agenda, dan jadwal dari semua modul yang jatuh tempo hari ini akan muncul di sini.' })}${warn}`;
+  } catch (error) {
+    console.error(error);
+    box.innerHTML = emptyState({ icon: 'bi-exclamation-octagon', title: 'Tidak dapat dimuat', text: dbErrorMessage(error) });
+  }
 }
 
 async function fillDashboardFinancial(root) {
@@ -232,7 +257,7 @@ async function bootProtectedPage(page) {
 
   if (page === 'dashboard') {
     renderDashboard(root, ctx);
-    if (ctx.membership) fillDashboardFinancial(root);
+    if (ctx.membership) { fillDashboardFinancial(root); fillToday(root); }
   } else if (!ctx.membership) {
     root.innerHTML = emptyState({
       icon: 'bi-person-exclamation',
@@ -250,6 +275,7 @@ async function main() {
   const page = document.body.dataset.page;
   try {
     if (page === 'login') await initLoginPage();
+    else if (page === 'reset-password') await initResetPasswordPage();
     else if (page === 'index') await redirectFromIndex();
     else await bootProtectedPage(page);
   } catch (error) {

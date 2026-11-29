@@ -17,10 +17,16 @@ import { renderSchedule } from './modules/schedule.js';
 import { renderFamilyMeeting } from './modules/meeting.js';
 import { renderRisk } from './modules/risk.js';
 import { renderSpiritual } from './modules/spiritual.js';
+import { renderHealth } from './modules/health.js';
+import { renderFamilySocial, daysUntil } from './modules/family-social.js';
+import { renderCareer } from './modules/career.js';
+import { renderParenting } from './modules/parenting.js';
+import { renderAssetFuture } from './modules/asset-future.js';
+import { listRows } from './data/common.js';
 import { getDashboardEvents } from './data/schedule.js';
 import { getDashboardTasks } from './data/household.js';
 
-const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold, schedule: renderSchedule, 'family-meeting': renderFamilyMeeting, risk: renderRisk, spiritual: renderSpiritual };
+const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold, schedule: renderSchedule, 'family-meeting': renderFamilyMeeting, risk: renderRisk, spiritual: renderSpiritual, health: renderHealth, 'family-social': renderFamilySocial, career: renderCareer, parenting: renderParenting, 'assets-future': renderAssetFuture };
 
 export { showToast, loadingState, emptyState, pageHeader };
 
@@ -97,6 +103,8 @@ const SUMMARY_CARDS = [
   { key: 'transactions', icon: 'bi-receipt', label: 'Pengeluaran Bulan Ini', note: 'Memuat…' },
   { key: 'events', icon: 'bi-calendar-event', label: 'Agenda 7 Hari ke Depan', note: 'Memuat…' },
   { key: 'tasks', icon: 'bi-list-check', label: 'Tugas Rumah Aktif', note: 'Memuat…' },
+  { key: 'dates', icon: 'bi-calendar-heart', label: 'Tanggal Penting 30 Hari', note: 'Memuat…' },
+  { key: 'risks', icon: 'bi-shield-exclamation', label: 'Risiko Tinggi/Kritis', note: 'Memuat…' },
 ];
 
 function renderDashboard(root, ctx) {
@@ -183,6 +191,21 @@ async function fillDashboardFinancial(root) {
   } catch (error) {
     console.error(error);
     set('events', '—', 'Tidak dapat dimuat');
+  }
+  try {
+    const dates = (await listRows('important_dates', { order: [['date', true]] }))
+      .map((d) => ({ ...d, days: daysUntil(d.date, d.recurring_yearly) })).filter((d) => d.days >= 0 && d.days <= 30).sort((x, y) => x.days - y.days);
+    set('dates', String(dates.length), dates[0] ? `Berikutnya: ${dates[0].title} (${dates[0].days === 0 ? 'hari ini' : `${dates[0].days} hari lagi`})` : 'Tidak ada dalam 30 hari');
+  } catch (error) {
+    console.error(error);
+    set('dates', '—', 'Tidak dapat dimuat');
+  }
+  try {
+    const risks = (await listRows('v_risk_overview', { order: [['risk_score', false]] })).filter((r) => r.status !== 'closed' && ['high', 'critical'].includes(r.risk_level));
+    set('risks', String(risks.length), risks[0] ? `Tertinggi: ${risks[0].title} (skor ${risks[0].risk_score})` : 'Tidak ada risiko tinggi');
+  } catch (error) {
+    console.error(error);
+    set('risks', '—', 'Tidak dapat dimuat');
   }
 }
 

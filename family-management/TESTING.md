@@ -118,3 +118,32 @@
 - [ ] Hapus salah satu progres → capaian turun dan status kembali Berjalan.
 - [ ] Target tanpa angka target menampilkan "Terkumpul" tanpa persen.
 - [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.
+
+## Q. Health — privat per pemilik (tahap 9)
+- [ ] Migration 011 berhasil; `011_health.test.sql` → `PASS HL1`–`HL3`.
+- [ ] Login Aditya: tambah aktivitas, jadwal, janji, obat, catatan medis (status "pribadi"). Login Ryka: **tidak melihat satu pun**.
+- [ ] Aditya menyalakan "Bagikan ke pasangan" pada satu catatan → Ryka melihatnya (label "dibagikan"), tanpa tombol ubah/hapus.
+- [ ] Jadwal/Janji: Tandai selesai bekerja; periode obat terbalik ditolak.
+
+## R. Family & Social
+- [ ] Migration 012 berhasil; `012_family_social.test.sql` → `PASS FS1`–`FS3`.
+- [ ] Kontak: tambah dengan telepon dan tanggal lahir; tautan telepon terbentuk.
+- [ ] Tanggal Penting: ulang tahun berulang menampilkan "N hari lagi"/"Hari ini"; kartu "Dalam 30 Hari" sesuai; hapus kontak → tanggal tetap ada.
+- [ ] Kegiatan Sosial: isi anggaran lalu biaya aktual; tombol Peserta menyimpan status per kontak; Tandai selesai bekerja.
+
+## S. Career
+- [ ] Migration 013 berhasil; `013_career.test.sql` → `PASS CR1`–`CR3`.
+- [ ] Tambah target untuk Aditya dan untuk Ryka; filter pemilik bekerja; progres 100 → status Tercapai.
+- [ ] Pembelajaran: tautan sertifikat hanya `http(s)`; Keahlian ganda (nama sama, pemilik sama) ditolak; Riwayat kerja tanpa kolom gaji.
+
+## T. Parenting
+- [ ] Migration 014 berhasil; `014_parenting.test.sql` → `PASS PA1`–`PA2`.
+- [ ] Rencana dan Aktivitas (tautkan ke rencana); hapus rencana → aktivitas tetap ada.
+- [ ] Tab Anak: tambah anak, buka, tambah catatan perkembangan; hapus anak → catatannya ikut hilang.
+
+## U. Asset & Future + Dashboard
+- [ ] Migration 015 berhasil; `015_asset_future.test.sql` → `PASS AF1`–`AF3`.
+- [ ] Investasi: modal awal 10.000.000, setoran 2.000.000, penarikan 500.000, dividen 100.000, valuasi 12.000.000 → modal bersih 11.500.000, keuntungan +600.000. Investasi tanpa valuasi: "belum dinilai".
+- [ ] Rencana Masa Depan: target 200 jt, terkumpul 50 jt → 25%; tautkan ke Target Keluarga; hapus target keluarga → rencana tetap ada.
+- [ ] Dokumen Aset: kedaluwarsa ≤ 60 hari bertanda kuning, lewat bertanda merah.
+- [ ] Dashboard: kartu Tanggal Penting dan Risiko Tinggi/Kritis terisi; semua kartu menampilkan "—" bukan error bila tabel kosong.

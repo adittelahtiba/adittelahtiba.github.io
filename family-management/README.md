@@ -3,7 +3,7 @@
 Aplikasi web untuk Aditya (suami) dan Ryka (istri): satu household, dua akun, data keluarga bersama.
 Stack: HTML/CSS/JavaScript ES Modules (vanilla) · Bootstrap 5.3 · Bootstrap Icons · Supabase (Auth, PostgreSQL, RLS) · GitHub Pages.
 
-**Status: Tahap 8 — modul Spiritual** (di atas Financial, Purchasing, Household, Time & Schedule, Family Meeting, Risk). Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
+**Status: Tahap 9 — seluruh 12 modul sudah ada** (Financial, Purchasing, Household, Time & Schedule, Family Meeting, Risk, Spiritual, Health, Family & Social, Career, Parenting, Asset & Future) beserta ringkasan dashboard. Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
 
 ## Arsitektur singkat
 
@@ -34,11 +34,11 @@ family-management/
 ## 1. Setup Supabase
 
 1. Buat project di <https://supabase.com> (disarankan satu project **development** dulu).
-2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql`, `010_spiritual_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
+2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql`, `010_spiritual_schema.sql`, `011_health_schema.sql`, `012_family_social_schema.sql`, `013_career_schema.sql`, `014_parenting_schema.sql`, `015_asset_future_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
 3. **Authentication → Providers → Email**: aktifkan. Matikan **Allow new users to sign up** (tidak ada pendaftaran publik).
 4. **Authentication → Users → Add user**: buat dua akun (email + password, centang *Auto Confirm User*).
 5. Buka `supabase/setup_household.sql`, ganti dua email placeholder dengan email akun tadi, lalu jalankan di SQL Editor. Query terakhir menampilkan verifikasi (household, role, nama, email).
-6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), `009_risk.test.sql` (`PASS R1`…`R4`), dan `010_spiritual.test.sql` (`PASS SP1`…`SP4`) di database development. Semua fixture di-rollback.
+6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), `009_risk.test.sql` (`PASS R1`…`R4`), `010_spiritual.test.sql` (`PASS SP1`…`SP4`), `011_health.test.sql` (`PASS HL1`…`HL3`), `012_family_social.test.sql` (`PASS FS1`…`FS3`), `013_career.test.sql` (`PASS CR1`…`CR3`), `014_parenting.test.sql` (`PASS PA1`…`PA2`), dan `015_asset_future.test.sql` (`PASS AF1`…`AF3`) di database development. Semua fixture di-rollback.
 
 ## 2. Konfigurasi project URL & publishable key
 
@@ -131,6 +131,32 @@ Lihat [`TESTING.md`](TESTING.md).
 - **Aktivitas:** catatan ibadah per bulan (shalat, tilawah, puasa, kajian, sedekah, ibadah bersama) dengan kategori, durasi, status (Direncanakan/Selesai/Terlewat), dan "untuk" siapa (Aditya, Ryka, atau Bersama). Kartu ringkasan: aktivitas selesai, total durasi, hari beribadah, dan yang direncanakan.
 - **Target Ibadah:** target bersatuan (kali, menit, halaman, hari, Rp) dengan periode. Capaian **dihitung database dari riwayat progres** (tidak bisa diubah langsung); mencapai target otomatis menjadi Tercapai, dan menghapus progres membukanya kembali.
 
-## Tahap berikutnya
+## Modul Health (privat)
 
-Health (RLS privat per pemilik), Family & Social, Career, Parenting, Asset & Future, lalu integrasi dashboard akhir. Opsional: UI Financial untuk anggaran, dana darurat, dan kewajiban.
+- Tab: Aktivitas, Jadwal, Janji Temu, Obat, Catatan Medis. Setiap catatan **pribadi secara default**: hanya pemilik yang melihatnya. Pemilik dapat menyalakan "Bagikan ke pasangan"; pasangan hanya bisa membaca (tidak bisa mengubah/menghapus). Aturan ini ditegakkan RLS (`private.apply_owner_private_rls`), bukan hanya UI.
+- Catatan jujur: administrator project Supabase (akses dashboard/service_role) tetap secara teknis dapat membaca data. Berkas belum dapat diunggah.
+
+## Modul Family & Social
+
+- **Kontak** (telepon `tel:`), **Tanggal Penting** (ulang tahun/anniversary; berulang tahunan dihitung "N hari lagi", 29 Feb dirayakan 28 Feb pada tahun non-kabisat), **Kegiatan Sosial** dengan anggaran vs biaya aktual dan **peserta** dari kontak (status undangan/hadir).
+
+## Modul Career
+
+- Target karier, pembelajaran, keahlian, riwayat kerja; setiap catatan punya **pemilik** (Aditya/Ryka) dengan filter pemilik, terlihat oleh pasangan. Progres 100% otomatis menandai Tercapai. **Tidak ada data gaji** (gunakan Financial).
+
+## Modul Parenting
+
+- Rencana (dengan anggaran), Aktivitas (opsional bagian dari rencana), dan tab **Anak** yang opsional: data anak + catatan perkembangan (hanya anggota household). Tidak mengasumsikan sudah punya anak.
+
+## Modul Asset & Future
+
+- **Investasi** membedakan modal, transaksi, dan valuasi: modal bersih = modal awal + setoran − penarikan; keuntungan = nilai pasar terakhir − modal bersih + dividen (dihitung view `v_investment_summary`; setoran tidak dianggap keuntungan). Investasi tanpa valuasi ditampilkan "belum dinilai", bukan nol.
+- **Rencana Masa Depan** (progres dana, opsional tertaut ke Target Keluarga) dan **Dokumen Aset** (register nama/jenis/lokasi simpan/tanggal kedaluwarsa dengan penanda segera berakhir; opsional tertaut ke inventaris Household). Berkas belum dapat diunggah.
+
+## Dashboard
+
+Kartu: Saldo, Pengeluaran Bulan Ini, Agenda 7 Hari, Tugas Rumah Aktif, Tanggal Penting 30 Hari, Risiko Tinggi/Kritis.
+
+## Ide pengembangan lanjutan
+
+UI Financial untuk anggaran, dana darurat, dan kewajiban; unggah berkas dengan Supabase Storage (kebijakan bucket per household); reset password; notifikasi pengingat.

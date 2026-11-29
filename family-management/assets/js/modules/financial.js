@@ -39,7 +39,7 @@ export async function renderFinancial(root, ctx) {
   const state = {
     tab: 'summary',
     month: currentMonth(),
-    filter: { type: '', accountId: '' },
+    filter: { type: '', accountId: '', q: '' },
     page: 1,
     pageSize: 20,
     accounts: [],
@@ -171,6 +171,8 @@ export async function renderFinancial(root, ctx) {
         <div class="col-6 col-md-3"><label class="form-label small mb-1" for="txMonth">Bulan</label>${monthInput('txMonth')}</div>
         <div class="col-6 col-md-3"><label class="form-label small mb-1" for="txType">Jenis</label>
           <select class="form-select" id="txType">${opt('', 'Semua', !state.filter.type)}${opt('income', 'Pemasukan', state.filter.type === 'income')}${opt('expense', 'Pengeluaran', state.filter.type === 'expense')}</select></div>
+        <div class="col-12 col-md-3"><label class="form-label small mb-1" for="txQuery">Cari keterangan</label>
+          <input type="search" class="form-control" id="txQuery" placeholder="mis. listrik" value="${escapeHtml(state.filter.q)}" autocomplete="off"></div>
         <div class="col-12 col-md-3"><label class="form-label small mb-1" for="txAccount">Akun</label>
           <select class="form-select" id="txAccount">${opt('', 'Semua akun', !state.filter.accountId)}${state.accounts.map((a) => opt(a.id, accountLabel(a), state.filter.accountId === a.id)).join('')}</select></div>
         <div class="col-12 col-md-3 d-flex gap-2 justify-content-md-end">
@@ -181,6 +183,8 @@ export async function renderFinancial(root, ctx) {
 
     body.querySelector('#txMonth').addEventListener('change', (e) => { if (e.target.value) { state.month = e.target.value; state.page = 1; loadTransactions(); } });
     body.querySelector('#txType').addEventListener('change', (e) => { state.filter.type = e.target.value; state.page = 1; loadTransactions(); });
+    let txTimer = null;
+    body.querySelector('#txQuery').addEventListener('input', (e) => { clearTimeout(txTimer); txTimer = setTimeout(() => { state.filter.q = e.target.value; state.page = 1; loadTransactions(); }, 350); });
     body.querySelector('#txAccount').addEventListener('change', (e) => { state.filter.accountId = e.target.value; state.page = 1; loadTransactions(); });
     body.querySelector('[data-action="add-tx"]').addEventListener('click', () => openTransactionForm());
     body.querySelector('[data-action="add-transfer"]').addEventListener('click', () => openTransferForm());
@@ -199,7 +203,7 @@ export async function renderFinancial(root, ctx) {
       const pages = Math.max(1, Math.ceil(count / state.pageSize));
 
       const txTable = rows.length
-        ? `<div class="table-responsive"><table class="table align-middle mb-0">
+        ? `<div class="table-responsive"><table class="table align-middle mb-0" data-no-search>
             <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Akun</th><th class="text-end">Nominal</th><th class="text-end">Aksi</th></tr></thead>
             <tbody>${rows.map((t) => `<tr>
               <td class="text-nowrap">${escapeHtml(fmtDate(t.transaction_date))}</td>

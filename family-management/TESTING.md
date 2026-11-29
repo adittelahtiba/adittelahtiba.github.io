@@ -171,3 +171,17 @@
 - [ ] Redirect URLs Supabase memuat `.../reset-password.html`.
 - [ ] Login → "Lupa password?" → email → pesan sukses netral; email tiba; tautan membuka halaman password baru; simpan → diarahkan ke login; login dengan password baru berhasil, password lama ditolak.
 - [ ] Membuka `reset-password.html` langsung (tanpa tautan) → pesan "Tautan tidak valid atau sudah kedaluwarsa".
+
+## Z. Pencarian tabel
+- [ ] Di tiap modul (Financial: akun/kategori/transfer/anggaran…, Purchasing, Household, Schedule, Meeting, Risk, Spiritual, Health, dst.) tabel punya kotak cari; mengetik menyaring baris, menampilkan "N dari M", dan "Tidak ada hasil" bila kosong; Esc/× mengosongkan.
+- [ ] Pencarian tanpa memedulikan huruf besar/kecil dan aksen; dua kata harus cocok keduanya.
+- [ ] Transaksi: kolom "Cari keterangan" mencari di seluruh bulan (bukan hanya halaman ini) dan tetap fokus saat mengetik.
+
+## AA. Notifikasi (migration 017)
+- [ ] Migration 017 berhasil; `017_notifications.test.sql` → `PASS NT1`–`NT5` (lokal: jalankan `tests/stubs/roles_stub.sql` dulu; di Supabase jangan).
+- [ ] Buat tugas bertenggat hari ini dan besok → buka aplikasi → lonceng menampilkan badge; daftar berisi "Hari ini"/"Besok"; klik membuka Household dan menandai dibaca; "Tandai semua dibaca" menghapus badge.
+- [ ] Notifikasi pasangan sama (tugas, agenda) muncul di akun Ryka; jadwal kesehatan Aditya hanya muncul di akun Aditya.
+- [ ] Tugas selesai tidak dinotifikasi; membuka aplikasi berulang kali tidak menggandakan notifikasi.
+- [ ] (Setelah setup server) ⚙ → Aktifkan push → izinkan → "Kirim notifikasi uji" muncul sebagai notifikasi sistem; klik membuka dashboard. Matikan push → uji tidak lagi terkirim.
+- [ ] (Opsional) Nyalakan "ringkasan email" → pada pengiriman terjadwal berikutnya email diterima; dengan push mati di preferensi, push tidak dikirim.
+- [ ] Setelah cron_dispatch dijadwalkan: `select * from cron.job_run_details order by start_time desc limit 5;` menunjukkan status succeeded.

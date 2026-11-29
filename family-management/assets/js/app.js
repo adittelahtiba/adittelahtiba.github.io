@@ -25,6 +25,8 @@ import { renderParenting } from './modules/parenting.js';
 import { renderAssetFuture } from './modules/asset-future.js';
 import { listRows } from './data/common.js';
 import { loadToday } from './data/today.js';
+import { enableTableSearch } from './table-search.js';
+import { bellHtml, initNotifications, registerServiceWorker } from './notifications.js';
 import { getDashboardEvents } from './data/schedule.js';
 import { getDashboardTasks } from './data/household.js';
 
@@ -74,6 +76,7 @@ function renderShell(active, ctx) {
         <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navOffcanvas" aria-controls="navOffcanvas" aria-label="Buka menu"><i class="bi bi-list"></i></button>
         <div class="topbar-title">${escapeHtml(current?.label ?? 'Family Management')}</div>
         <div class="topbar-date d-none d-md-block">${escapeHtml(formatDateID())}</div>
+        ${ctx.membership ? bellHtml() : ''}
       </header>
       <main id="pageContent" class="page-content"></main>
     </div>
@@ -254,6 +257,9 @@ async function bootProtectedPage(page) {
 
   const ctx = await loadUserContext(session);
   const root = renderShell(page, ctx);
+  enableTableSearch(root);
+  registerServiceWorker();
+  if (ctx.membership) initNotifications(ctx);
 
   if (page === 'dashboard') {
     renderDashboard(root, ctx);

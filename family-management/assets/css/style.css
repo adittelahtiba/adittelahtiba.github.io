@@ -108,3 +108,14 @@ body { background: var(--ivory); font-family: var(--bs-body-font-family); }
 .heat .heat-critical { background: #f8d7da; color: #842029; }
 .heat th { font-weight: 600; font-size: .72rem; color: #6b7280; text-align: center; }
 .pre-wrap { white-space: pre-wrap; }
+
+/* Lonceng notifikasi */
+.notif-badge { position: absolute; top: .1rem; right: .05rem; min-width: 1.1rem; padding: 0 .3rem; border-radius: 999px; background: #dc3545; color: #fff; font-size: .65rem; line-height: 1.1rem; font-weight: 700; text-align: center; }
+.notif-panel { width: min(24rem, 92vw); }
+.notif-list { max-height: 60vh; overflow-y: auto; }
+.notif-item { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(23, 43, 73, .06); }
+.notif-item:hover { background: rgba(176, 138, 74, .08); }
+.notif-item.unread { background: rgba(23, 43, 73, .04); }
+.notif-item.unread .notif-title { font-weight: 700; }
+.notif-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--gold, #B08A4A); margin-top: .5rem; flex: none; }
+.table-search .form-control:focus { box-shadow: 0 0 0 .2rem rgba(176, 138, 74, .25); border-color: #B08A4A; }

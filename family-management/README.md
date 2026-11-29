@@ -3,7 +3,7 @@
 Aplikasi web untuk Aditya (suami) dan Ryka (istri): satu household, dua akun, data keluarga bersama.
 Stack: HTML/CSS/JavaScript ES Modules (vanilla) · Bootstrap 5.3 · Bootstrap Icons · Supabase (Auth, PostgreSQL, RLS) · GitHub Pages.
 
-**Status: Tahap 10 — seluruh 12 modul + dashboard "Hari Ini", Financial lengkap, unggah berkas, reset password** (Financial, Purchasing, Household, Time & Schedule, Family Meeting, Risk, Spiritual, Health, Family & Social, Career, Parenting, Asset & Future) beserta ringkasan dashboard. Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
+**Status: Tahap 11 — seluruh modul, dashboard "Hari Ini", unggah berkas, reset password, pencarian tabel, dan notifikasi (lonceng, push, email)** (Financial, Purchasing, Household, Time & Schedule, Family Meeting, Risk, Spiritual, Health, Family & Social, Career, Parenting, Asset & Future) beserta ringkasan dashboard. Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
 
 ## Arsitektur singkat
 
@@ -34,11 +34,11 @@ family-management/
 ## 1. Setup Supabase
 
 1. Buat project di <https://supabase.com> (disarankan satu project **development** dulu).
-2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql`, `010_spiritual_schema.sql`, `011_health_schema.sql`, `012_family_social_schema.sql`, `013_career_schema.sql`, `014_parenting_schema.sql`, `015_asset_future_schema.sql`, `016_storage_files.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
+2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql`, `010_spiritual_schema.sql`, `011_health_schema.sql`, `012_family_social_schema.sql`, `013_career_schema.sql`, `014_parenting_schema.sql`, `015_asset_future_schema.sql`, `016_storage_files.sql`, `017_notifications.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
 3. **Authentication → Providers → Email**: aktifkan. Matikan **Allow new users to sign up** (tidak ada pendaftaran publik).
 4. **Authentication → Users → Add user**: buat dua akun (email + password, centang *Auto Confirm User*).
 5. Buka `supabase/setup_household.sql`, ganti dua email placeholder dengan email akun tadi, lalu jalankan di SQL Editor. Query terakhir menampilkan verifikasi (household, role, nama, email).
-6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), `009_risk.test.sql` (`PASS R1`…`R4`), `010_spiritual.test.sql` (`PASS SP1`…`SP4`), `011_health.test.sql` (`PASS HL1`…`HL3`), `012_family_social.test.sql` (`PASS FS1`…`FS3`), `013_career.test.sql` (`PASS CR1`…`CR3`), `014_parenting.test.sql` (`PASS PA1`…`PA2`), `015_asset_future.test.sql` (`PASS AF1`…`AF3`), dan `016_storage.test.sql` (`PASS ST1`…`ST3`) di database development. Semua fixture di-rollback.
+6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), `009_risk.test.sql` (`PASS R1`…`R4`), `010_spiritual.test.sql` (`PASS SP1`…`SP4`), `011_health.test.sql` (`PASS HL1`…`HL3`), `012_family_social.test.sql` (`PASS FS1`…`FS3`), `013_career.test.sql` (`PASS CR1`…`CR3`), `014_parenting.test.sql` (`PASS PA1`…`PA2`), `015_asset_future.test.sql` (`PASS AF1`…`AF3`), `016_storage.test.sql` (`PASS ST1`…`ST3`), dan `017_notifications.test.sql` (`PASS NT1`…`NT5`) di database development. Semua fixture di-rollback.
 
 ## 2. Konfigurasi project URL & publishable key
 
@@ -171,6 +171,33 @@ Menggabungkan dari semua modul: **tenggat** (tugas rumah, perawatan, tindak lanj
 
 Bucket privat `household-files` (dibuat migration 016; maks 10 MB; PDF/JPG/PNG/WebP). Dipakai di Dokumen Aset, Catatan Medis, dan Perkembangan Anak. Akses ditegakkan RLS pada path berkas: berkas kesehatan hanya untuk pemilik (pasangan dapat membukanya hanya bila catatannya dibagikan); berkas lain untuk anggota household. Berkas dibuka lewat tautan bertanda tangan 2 menit. Berkas yatim akibat penghapusan beruntun (mis. menghapus data anak) tidak dibersihkan otomatis. Untuk uji lokal tanpa Supabase gunakan `supabase/tests/stubs/storage_stub.sql` (jangan dijalankan di Supabase).
 
+## Pencarian tabel
+
+Setiap tabel di semua modul punya kotak "Cari di tabel ini…" (abaikan huruf besar/kecil dan aksen; beberapa kata = semua harus cocok; Esc/× menghapus). Pencarian menyaring baris yang sedang ditampilkan. Pengecualian: daftar Transaksi (dipaginasi server) punya kolom "Cari keterangan" yang mencari di seluruh data bulan terpilih.
+
+## Notifikasi
+
+Tiga lapis, semua berasal dari satu daftar `notifications` yang dibuat database:
+
+1. **Lonceng** di topbar: badge jumlah belum dibaca, daftar 30 terbaru, klik untuk membuka modulnya, "Tandai semua dibaca". Bekerja tanpa pengaturan tambahan — daftar dibuat saat aplikasi dibuka (`refresh_my_notifications`) dan dimuat ulang tiap menit.
+2. **Push notification** (Web Push) ke HP/laptop, walau aplikasi tertutup. Perlu setup server (di bawah).
+3. **Ringkasan email** (opsional) lewat Resend.
+
+Aturan: untuk setiap tenggat (tugas, kewajiban, tindak lanjut, risiko, dokumen, target, dll.) dibuat notifikasi **"Besok"**, **"Hari ini"**, dan **"Terlambat"** (satu kali, hanya sampai 30 hari ke belakang); untuk yang terjadwal (agenda, rapat, kegiatan, janji kesehatan, tanggal penting) **"Besok"** dan **"Hari ini"**. Satu kejadian tidak dinotifikasi dua kali (`dedupe_key`). **Data kesehatan hanya diingatkan kepada pemiliknya** (tidak ke pasangan, walau dibagikan). Notifikasi dihapus otomatis setelah 60 hari. Push/email hanya dikirim 06.00–21.59 WIB; ≥4 notifikasi baru diringkas jadi satu push.
+
+### Setup push & email (sekali saja)
+
+1. Jalankan `017_notifications.sql`. Bila pg_cron tersedia (Dashboard → Database → Extensions → aktifkan *pg_cron*), notifikasi dibuat otomatis tiap jam; bila tidak, notifikasi tetap dibuat saat salah satu dari Anda membuka aplikasi.
+2. Buat kunci VAPID: `npx web-push generate-vapid-keys` (simpan public dan private key).
+3. Pasang secrets (CLI Supabase, atau Dashboard → Edge Functions → Secrets):
+   `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:emailanda@contoh.com CRON_SECRET=<string acak panjang>`
+   Opsional email: `RESEND_API_KEY=… EMAIL_FROM="Family <notif@domain-anda>"` (Resend hanya mengizinkan kirim ke alamat sembarang bila domain pengirim sudah diverifikasi; untuk uji, pengirim `onboarding@resend.dev` hanya ke email pemilik akun Resend).
+4. Deploy fungsi: `supabase functions deploy notify --no-verify-jwt` (kode di `supabase/functions/notify/index.ts`; autentikasi dilakukan di dalam fungsi). Tanpa CLI: buat fungsi `notify` di Dashboard, tempel isinya, matikan "Verify JWT".
+5. Jadwalkan pengiriman: edit lalu jalankan `supabase/cron_dispatch.sql` (butuh pg_cron + pg_net; ganti `PROJECT_REF` dan `CRON_SECRET`).
+6. Di aplikasi: ikon lonceng → ⚙ → **Aktifkan push di perangkat ini** → **Kirim notifikasi uji**. Lakukan di tiap perangkat. Di iPhone/iPad, tambahkan dulu aplikasi ke Layar Utama (Bagikan → Tambah ke Layar Utama) dan buka dari ikonnya (iOS 16.4+). Hosting GitHub Pages sudah HTTPS sehingga memenuhi syarat.
+
+Catatan jujur: Edge Function sudah diuji dengan tiruan (otorisasi, pengelompokan, pembersihan langganan mati, email) tetapi belum diuji terhadap layanan push/email sungguhan; kegagalan di server dicatat di Dashboard → Edge Functions → Logs. Karena `notify` dideploy tanpa verifikasi JWT, keamanannya bertumpu pada `CRON_SECRET` (aksi `dispatch`) dan token pengguna (aksi `test`); jaga kerahasiaan `CRON_SECRET`.
+
 ## Ide pengembangan lanjutan
 
-Notifikasi pengingat (push/email) membutuhkan layanan terjadwal di server (mis. Supabase Edge Function + cron) dan belum ada; saat ini pengingat berupa daftar "Hari Ini & Terlambat" di dashboard. Kandidat lain: pembayaran kewajiban yang otomatis membuat transaksi, pembersihan berkas yatim, ekspor data.
+Pembayaran kewajiban yang otomatis membuat transaksi, pembersihan berkas yatim, ekspor data, dan preferensi jam sunyi per pengguna.

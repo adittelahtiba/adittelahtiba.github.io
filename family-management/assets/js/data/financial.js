@@ -25,7 +25,7 @@ export const updateCategory = async (id, patch) =>
 export const listMembers = async () => unwrap(await supabase.from('profiles').select('user_id, full_name').order('full_name'));
 
 /* ----- Transaksi ----- */
-export async function listTransactions({ month, type = '', accountId = '', page = 1, pageSize = 20 }) {
+export async function listTransactions({ month, type = '', accountId = '', q = '', page = 1, pageSize = 20 }) {
   const { start, next } = monthRange(month);
   let query = supabase
     .from('transactions')
@@ -37,6 +37,9 @@ export async function listTransactions({ month, type = '', accountId = '', page 
     .range((page - 1) * pageSize, page * pageSize - 1);
   if (type) query = query.eq('transaction_type', type);
   if (accountId) query = query.eq('account_id', accountId);
+  // Pencarian keterangan di sisi server (hasil dipaginasi): karakter pola LIKE di-escape.
+  const term = q.trim().replace(/[\\%_]/g, (c) => `\\${c}`).replace(/[,()]/g, ' ');
+  if (term) query = query.ilike('description', `%${term}%`);
   const { data, error, count } = await query;
   if (error) throw error;
   return { rows: data, count: count ?? 0 };

@@ -91,3 +91,21 @@
 - [ ] Milestone: tautkan ke target; hapus target → milestone tetap ada; Tandai tercapai bekerja; tanggal lewat ditandai merah.
 - [ ] Dashboard: kartu Agenda menampilkan jumlah 7 hari ke depan dan agenda berikutnya.
 - [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.
+
+## N. Modul Family Meeting (tahap 6)
+- [ ] Migration 008 berhasil; `008_family_meeting.test.sql` → `PASS M1`–`M5`.
+- [ ] Buat rapat; tambah agenda, keputusan, dan tindak lanjut; buka kembali detail rapat dan semuanya muncul.
+- [ ] Tab Tindak Lanjut menampilkan action item lintas rapat; tandai selesai bekerja.
+- [ ] Check-in Pasangan: catatan tanpa tanda dibagikan TIDAK terlihat oleh pasangan; dengan tanda dibagikan terlihat.
+- [ ] Evaluasi tersimpan dan dapat diubah/dihapus.
+- [ ] Akun nonanggota tidak melihat data apa pun.
+
+## O. Modul Risk (tahap 7)
+- [ ] Migration 009 berhasil; `009_risk.test.sql` → `PASS R1`–`R4`.
+- [ ] Buat risiko kemungkinan 4 × dampak 4 → skor 16 "Kritis"; pratinjau skor di form sesuai; peta risiko menampilkan angka di sel yang benar.
+- [ ] Tambah mitigasi; Selesai mengubah hitungan "x/y" di tabel; target lewat ditandai merah.
+- [ ] Tinjau Ulang: turunkan ke 2 × 3 → skor 6; riwayat menampilkan 16 → 6 dan catatan.
+- [ ] Risiko "Ditutup" tidak dihitung di kartu/peta; filter Aktif/Ditutup/Semua bekerja.
+- [ ] Kontak darurat: tautan telepon terbentuk; ubah/hapus bekerja.
+- [ ] Rencana darurat: tandai ditinjau; ubah/hapus bekerja.
+- [ ] Pasangan melihat/mengubah data yang sama; akun nonanggota tidak melihat apa pun.

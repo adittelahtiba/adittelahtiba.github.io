@@ -3,7 +3,7 @@
 Aplikasi web untuk Aditya (suami) dan Ryka (istri): satu household, dua akun, data keluarga bersama.
 Stack: HTML/CSS/JavaScript ES Modules (vanilla) · Bootstrap 5.3 · Bootstrap Icons · Supabase (Auth, PostgreSQL, RLS) · GitHub Pages.
 
-**Status: Tahap 5 — modul Time & Schedule** (di atas Financial, Purchasing, Household). Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
+**Status: Tahap 7 — modul Family Meeting dan Risk** (di atas Financial, Purchasing, Household, Time & Schedule). Auth, dashboard, schema inti + RLS (tahap 1) dan modul Financial: akun, kategori, transaksi, transfer antar akun, ringkasan bulanan; kartu Saldo dan Pengeluaran di dashboard memakai data nyata. Modul lain masih placeholder dan dibangun bertahap.
 
 ## Arsitektur singkat
 
@@ -34,11 +34,11 @@ family-management/
 ## 1. Setup Supabase
 
 1. Buat project di <https://supabase.com> (disarankan satu project **development** dulu).
-2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
+2. **SQL Editor** → jalankan berurutan: `001_initial_schema.sql`, `002_core_helpers.sql`, `003_financial_schema.sql`, `004_purchasing_schema.sql`, `005_household_schema.sql`, `006_account_name_per_owner.sql`, `007_schedule_schema.sql`, `008_family_meeting_schema.sql`, `009_risk_schema.sql` (semua aman dijalankan ulang; lewati yang sudah pernah dijalankan).
 3. **Authentication → Providers → Email**: aktifkan. Matikan **Allow new users to sign up** (tidak ada pendaftaran publik).
 4. **Authentication → Users → Add user**: buat dua akun (email + password, centang *Auto Confirm User*).
 5. Buka `supabase/setup_household.sql`, ganti dua email placeholder dengan email akun tadi, lalu jalankan di SQL Editor. Query terakhir menampilkan verifikasi (household, role, nama, email).
-6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), dan `007_schedule.test.sql` (`PASS S1`…`S4`) di database development. Semua fixture di-rollback.
+6. (Opsional) Jalankan `supabase/tests/001_core_rls.test.sql` (harus `PASS T1`…`T8`) `supabase/tests/003_financial.test.sql` (`PASS F1`…`F6`), `supabase/tests/004_purchasing.test.sql` (`PASS P1`…`P7`), `supabase/tests/005_household.test.sql` (`PASS H1`…`H7`), `006_account_names.test.sql` (`PASS A1-A2`), `007_schedule.test.sql` (`PASS S1`…`S4`), `008_family_meeting.test.sql` (`PASS M1`…`M5`), dan `009_risk.test.sql` (`PASS R1`…`R4`) di database development. Semua fixture di-rollback.
 
 ## 2. Konfigurasi project URL & publishable key
 
@@ -112,6 +112,20 @@ Lihat [`TESTING.md`](TESTING.md).
 - **Milestone:** tonggak masa depan, opsional tertaut ke target; menghapus target tidak menghapus milestone.
 - **Dashboard:** kartu "Agenda 7 Hari ke Depan" menampilkan jumlah dan agenda berikutnya.
 
+## Modul Family Meeting
+
+- **Rapat:** daftar rapat dengan halaman detail: agenda, keputusan, dan tindak lanjut (action item) dalam satu tempat.
+- **Tindak Lanjut:** daftar semua action item lintas rapat beserta penanggung jawab dan tenggat.
+- **Check-in Pasangan:** catatan pribadi; hanya terlihat oleh pasangan bila diberi tanda *dibagikan* (`is_shared`).
+- **Evaluasi:** evaluasi berkala hubungan/keluarga.
+
+## Modul Risk
+
+- **Register Risiko:** skor = kemungkinan × dampak dan level (Rendah/Sedang/Tinggi/Kritis) dihitung database (generated column), bukan frontend. Peta risiko 5×5, kartu ringkasan, halaman detail dengan mitigasi dan riwayat tinjauan.
+- **Tinjau Ulang:** memanggil fungsi atomik `review_risk` yang menyimpan skor lama, memperbarui skor, dan mencatat riwayat. Riwayat tinjauan tidak dapat diubah/dihapus langsung (hanya lewat fungsi).
+- **Kontak Darurat:** tautan `tel:` yang disanitasi.
+- **Rencana Darurat:** langkah-langkah per jenis keadaan; tombol "tandai ditinjau" dan penanda jika lebih dari setahun belum ditinjau.
+
 ## Tahap berikutnya
 
-Spiritual, Health (RLS privat per pemilik), Family & Social, Career, Parenting, Risk, Asset & Future, Family Meeting. Usul urutan: **Family Meeting** dan **Risk** lebih dulu karena paling terhubung ke modul yang sudah ada (keputusan → tugas, risiko → mitigasi).
+Spiritual, Health (RLS privat per pemilik), Family & Social, Career, Parenting, Asset & Future, lalu integrasi dashboard akhir. Opsional: UI Financial untuk anggaran, dana darurat, dan kewajiban.

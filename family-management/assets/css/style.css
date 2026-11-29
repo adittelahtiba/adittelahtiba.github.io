@@ -98,3 +98,13 @@ body { background: var(--ivory); font-family: var(--bs-body-font-family); }
 .fin-tabs .nav-link { color: var(--navy); font-weight: 600; }
 .fin-tabs .nav-link.active { background: var(--navy); color: #fff; }
 .table > :not(caption) > * > * { padding-top: .7rem; padding-bottom: .7rem; }
+
+/* Risk heat map */
+.heat { border-collapse: separate; border-spacing: 3px; }
+.heat td { width: 3.2rem; height: 2.6rem; text-align: center; vertical-align: middle; border-radius: .4rem; font-weight: 700; font-size: .9rem; }
+.heat .heat-low { background: #d1e7dd; color: #0f5132; }
+.heat .heat-medium { background: #cff4fc; color: #055160; }
+.heat .heat-high { background: #ffe5b4; color: #7a4a00; }
+.heat .heat-critical { background: #f8d7da; color: #842029; }
+.heat th { font-weight: 600; font-size: .72rem; color: #6b7280; text-align: center; }
+.pre-wrap { white-space: pre-wrap; }

@@ -25,7 +25,7 @@ begin
   select count(*) into n from public.recipes; assert n = 1, 'RC1d gagal: isolasi, terlihat ' || n;
   raise notice 'PASS RC1: default & isolasi';
 
-  begin insert into public.recipes (title, meal_type) values ('X1', 'snack'); raise exception 'RC2a gagal'; exception when check_violation then null; end;
+  begin insert into public.recipes (title, meal_type) values ('X1', 'brunch'); raise exception 'RC2a gagal'; exception when check_violation then null; end;
   begin insert into public.recipes (title, rating) values ('X2', 6); raise exception 'RC2b gagal'; exception when check_violation then null; end;
   begin insert into public.recipes (title, source_url) values ('X3', 'javascript:alert(1)'); raise exception 'RC2c gagal'; exception when check_violation then null; end;
   begin insert into public.recipes (title) values ('  nasi goreng '); raise exception 'RC2d gagal'; exception when unique_violation then null; end;

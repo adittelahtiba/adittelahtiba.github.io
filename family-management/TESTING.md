@@ -201,3 +201,7 @@
 - [ ] `seed_recipes_more.sql` → total 43 resep (sarapan 10, makan siang 9, makan malam 11, minuman 13); dijalankan ulang tidak menggandakan.
 - [ ] Tab **Minuman** muncul dengan jumlah benar; menambah resep bertipe Minuman berhasil.
 - [ ] Dashboard tidak lagi menampilkan "Akses Cepat"; "Hari Ini & Terlambat" tetap tampil, navigasi tetap lewat menu.
+
+## AD. Resep cemilan (migration 020)
+- [ ] Migration 020 berhasil; `020_recipes_snacks.test.sql` → `PASS RC1`–`RC3`.
+- [ ] `seed_recipes_snacks.sql` → 12 resep cemilan; dijalankan ulang tidak menggandakan. Tab **Cemilan** menampilkan semuanya (Cimol Kentang, Pisang Goreng, Tempe Mendoan, dst.).

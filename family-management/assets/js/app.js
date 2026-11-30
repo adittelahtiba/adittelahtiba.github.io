@@ -145,19 +145,6 @@ function renderDashboard(root, ctx) {
       ).join('')}
     </section>
 
-    <section class="mb-4" aria-label="Akses cepat">
-      <h2 class="section-title">Akses Cepat</h2>
-      <div class="row g-3">
-        ${MODULES.filter((m) => m.key !== 'dashboard')
-          .map(
-            (m) => `<div class="col-6 col-md-4 col-xl-3"><a class="card quick-card h-100" href="${path(m.href)}"><div class="card-body">
-              <i class="bi ${m.icon} quick-icon"></i><div class="quick-title">${escapeHtml(m.label)}</div>
-              <div class="quick-desc">${escapeHtml(m.desc)}</div></div></a></div>`,
-          )
-          .join('')}
-      </div>
-    </section>
-
     <section aria-label="Hari ini" data-today>
       <h2 class="section-title">Hari Ini &amp; Terlambat</h2>
       <div class="card"><div class="card-body" data-today-body>${loadingState()}</div></div>

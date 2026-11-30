@@ -7,6 +7,7 @@ const MEALS = {
   breakfast: { label: 'Sarapan', icon: 'bi-cup-hot', color: 'warning' },
   lunch: { label: 'Makan Siang', icon: 'bi-brightness-high', color: 'success' },
   dinner: { label: 'Makan Malam', icon: 'bi-moon-stars', color: 'primary' },
+  drink: { label: 'Minuman', icon: 'bi-cup-straw', color: 'info' },
 };
 const DIFFICULTY = { easy: 'Mudah', medium: 'Sedang', hard: 'Sulit' };
 
@@ -22,7 +23,7 @@ const intOr = (v, d = 0) => (v === '' || v == null ? d : Number.parseInt(v, 10))
 export async function renderRecipes(root) {
   const state = { rows: [], meal: 'all', favOnly: false, q: '' };
 
-  root.innerHTML = `${pageHeader('Resep', 'Kumpulan resep sarapan, makan siang, dan makan malam keluarga.')}
+  root.innerHTML = `${pageHeader('Resep', 'Kumpulan resep sarapan, makan siang, makan malam, dan minuman keluarga.')}
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
       <ul class="nav nav-pills fin-tabs" id="rcMeals"></ul>
       <div class="ms-auto d-flex flex-wrap gap-2">

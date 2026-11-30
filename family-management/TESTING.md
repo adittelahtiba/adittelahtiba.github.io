@@ -195,3 +195,9 @@
 - [ ] Tambah resep makan siang dan makan malam; nama ganda (huruf besar/kecil berbeda), rating di luar 1–5, atau tautan bukan http(s) ditolak dengan pesan jelas.
 - [ ] "Kejutkan saya" membuka resep acak sesuai filter aktif.
 - [ ] Ryka melihat dan dapat mengubah resep yang dibuat Aditya (dan sebaliknya).
+
+## AC. Resep minuman (migration 019)
+- [ ] Migration 019 berhasil; `019_recipes_drinks.test.sql` → `PASS RC1`–`RC3`.
+- [ ] `seed_recipes_more.sql` → total 43 resep (sarapan 10, makan siang 9, makan malam 11, minuman 13); dijalankan ulang tidak menggandakan.
+- [ ] Tab **Minuman** muncul dengan jumlah benar; menambah resep bertipe Minuman berhasil.
+- [ ] Dashboard tidak lagi menampilkan "Akses Cepat"; "Hari Ini & Terlambat" tetap tampil, navigasi tetap lewat menu.

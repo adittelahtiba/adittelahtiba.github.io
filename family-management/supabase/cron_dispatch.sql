@@ -10,8 +10,8 @@ select cron.schedule(
   '10 * * * *',
   $$
   select net.http_post(
-    url     := 'https://PROJECT_REF.supabase.co/functions/v1/notify',
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'CRON_SECRET'),
+    url     := 'https://akzaqdvwfkupzccxasga.supabase.co/functions/v1/notify',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '81a53647ebd04453c95a11475697778609731d4737ceae14'),
     body    := jsonb_build_object('action', 'dispatch')
   );
   $$

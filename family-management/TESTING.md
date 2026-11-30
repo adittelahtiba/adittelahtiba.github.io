@@ -185,3 +185,13 @@
 - [ ] (Setelah setup server) ⚙ → Aktifkan push → izinkan → "Kirim notifikasi uji" muncul sebagai notifikasi sistem; klik membuka dashboard. Matikan push → uji tidak lagi terkirim.
 - [ ] (Opsional) Nyalakan "ringkasan email" → pada pengiriman terjadwal berikutnya email diterima; dengan push mati di preferensi, push tidak dikirim.
 - [ ] Setelah cron_dispatch dijadwalkan: `select * from cron.job_run_details order by start_time desc limit 5;` menunjukkan status succeeded.
+
+## AB. Resep (migration 018)
+- [ ] Migration 018 berhasil; `018_recipes.test.sql` → `PASS RC1`–`RC3`.
+- [ ] `seed_recipes_breakfast.sql` → 7 resep sarapan muncul; menjalankannya lagi tidak menggandakan.
+- [ ] Menu **Resep** muncul di navigasi dan dashboard; tab Semua/Sarapan/Makan Siang/Makan Malam menampilkan jumlah yang benar.
+- [ ] Kotak cari menyaring berdasarkan judul, bahan, dan tag; tombol Favorit hanya menampilkan favorit; ikon hati pada kartu menyalakan/mematikan favorit.
+- [ ] Klik kartu → detail (bahan, langkah bernomor, catatan, tautan sumber); "Ubah" membuka formulir terisi; "Hapus" meminta konfirmasi.
+- [ ] Tambah resep makan siang dan makan malam; nama ganda (huruf besar/kecil berbeda), rating di luar 1–5, atau tautan bukan http(s) ditolak dengan pesan jelas.
+- [ ] "Kejutkan saya" membuka resep acak sesuai filter aktif.
+- [ ] Ryka melihat dan dapat mengubah resep yang dibuat Aditya (dan sebaliknya).

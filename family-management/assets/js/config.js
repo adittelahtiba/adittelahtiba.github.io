@@ -23,6 +23,7 @@ export const MODULES = [
   { key: 'financial', label: 'Financial', icon: 'bi-wallet2', href: 'pages/financial.html', desc: 'Pemasukan, pengeluaran, anggaran, dana darurat' },
   { key: 'purchasing', label: 'Purchasing', icon: 'bi-bag-check', href: 'pages/purchasing.html', desc: 'Permintaan dan prioritas pembelian' },
   { key: 'household', label: 'Household', icon: 'bi-house-heart', href: 'pages/household.html', desc: 'Tugas rumah, inventaris, perawatan' },
+  { key: 'recipes', label: 'Resep', icon: 'bi-egg-fried', href: 'pages/recipes.html', desc: 'Resep sarapan, makan siang, makan malam' },
   { key: 'schedule', label: 'Time & Schedule', icon: 'bi-calendar-event', href: 'pages/schedule.html', desc: 'Agenda, milestone, target keluarga' },
   { key: 'spiritual', label: 'Spiritual', icon: 'bi-moon-stars', href: 'pages/spiritual.html', desc: 'Target dan aktivitas ibadah' },
   { key: 'health', label: 'Health', icon: 'bi-heart-pulse', href: 'pages/health.html', desc: 'Aktivitas dan jadwal kesehatan' },

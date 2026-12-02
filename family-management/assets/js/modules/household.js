@@ -360,7 +360,7 @@ export async function renderHousehold(root, ctx) {
             <div class="col-12 col-md-4"><input class="form-control form-control-sm" name="name" placeholder="Nama item" maxlength="100" required aria-label="Nama item"></div>
             <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="quantity" type="number" min="0.01" step="0.01" value="1" required aria-label="Jumlah"></div>
             <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="unit" placeholder="Satuan" maxlength="20" aria-label="Satuan"></div>
-            <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="estimated_price" type="number" min="0" step="0.01" placeholder="Harga" aria-label="Estimasi harga"></div>
+            <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="estimated_price" data-money type="number" min="0" step="0.01" placeholder="Harga" aria-label="Estimasi harga"></div>
             <div class="col-12 col-md-2"><button class="btn btn-sm btn-navy w-100" type="submit">Tambah</button></div></form>`);
         bind();
       } catch (error) {

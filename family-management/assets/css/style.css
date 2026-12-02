@@ -119,3 +119,9 @@ body { background: var(--ivory); font-family: var(--bs-body-font-family); }
 .notif-item.unread .notif-title { font-weight: 700; }
 .notif-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--gold, #B08A4A); margin-top: .5rem; flex: none; }
 .table-search .form-control:focus { box-shadow: 0 0 0 .2rem rgba(176, 138, 74, .25); border-color: #B08A4A; }
+.money-preview { color: var(--navy, #172B49); font-weight: 700; font-size: .95rem; margin-bottom: .25rem; font-variant-numeric: tabular-nums; }
+.money-preview.is-empty { color: #9aa3b2; font-weight: 500; }
+.money-preview.is-negative { color: #b02a37; }
+.alloc-panel { background: rgba(176, 138, 74, .08); border: 1px solid rgba(176, 138, 74, .35); border-radius: .5rem; padding: .75rem .9rem; }
+.alloc-panel .form-range::-webkit-slider-thumb { background: var(--gold, #B08A4A); }
+.alloc-panel .form-range::-moz-range-thumb { background: var(--gold, #B08A4A); }

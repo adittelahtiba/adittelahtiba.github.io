@@ -21,6 +21,9 @@ export const createCategories = async (rows) => unwrap(await supabase.from('tran
 export const updateCategory = async (id, patch) =>
   unwrap(await supabase.from('transaction_categories').update(patch).eq('id', id).select().single());
 
+/* ----- Alokasi anggaran (per alokasi: anggaran, kategori, pemilik, nominal, terpakai) ----- */
+export const listAllocations = async () => unwrap(await supabase.from('v_budget_progress').select('*').order('budget_name'));
+
 /* ----- Anggota (untuk pemilik akun) ----- */
 export const listMembers = async () => unwrap(await supabase.from('profiles').select('user_id, full_name').order('full_name'));
 

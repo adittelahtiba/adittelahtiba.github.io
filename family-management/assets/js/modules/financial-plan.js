@@ -22,19 +22,62 @@ function detailShell(body, env, title, subtitle) {
 }
 
 /* ---------- Anggaran ---------- */
+// Total anggaran = jumlah alokasi. Ekuivalen per bulan: bulanan ×1, tahunan ÷12, mingguan ×52÷12.
+const MONTH_FACTOR = { weekly: 52 / 12, monthly: 1, yearly: 1 / 12 };
+const NO_OWNER = '_none';
+const ownerKey = (a) => a.owner_id ?? NO_OWNER;
+const ownerName = (env, key) => (key === NO_OWNER ? 'Bersama' : env.members.find((m) => m.user_id === key)?.full_name ?? 'Anggota');
+
+/** Map budget_id -> { total, byOwner: Map(ownerKey -> jumlah) } */
+function totalsByBudget(allocs) {
+  const out = new Map();
+  allocs.forEach((a) => {
+    const t = out.get(a.budget_id) ?? { total: 0, byOwner: new Map() };
+    const amt = Number(a.allocated_amount);
+    t.total += amt; t.byOwner.set(ownerKey(a), (t.byOwner.get(ownerKey(a)) ?? 0) + amt);
+    out.set(a.budget_id, t);
+  });
+  return out;
+}
+
+/** Kartu total per pemilik (anggota selalu tampil; "Bersama" hanya bila ada nilainya). */
+function ownerStats(env, byOwner, suffix) {
+  const keys = [...env.members.map((m) => m.user_id), NO_OWNER].filter((k) => k !== NO_OWNER || (byOwner.get(NO_OWNER) ?? 0) > 0);
+  return keys.map((k) => stat('bi-person', `${ownerName(env, k)}${suffix}`, rupiah(byOwner.get(k) ?? 0))).join('');
+}
+
 export async function renderBudgets(body, env) {
   const open = env.page.open;
   if (!open) {
     await mountSection(body, {
       table: 'budgets', noun: 'anggaran', addLabel: 'Anggaran Baru', order: [['start_date', false]], validate: dateOrder,
-      intro: 'Anggaran terdiri dari alokasi per kategori pengeluaran. "Terpakai" dihitung otomatis dari transaksi pengeluaran pada rentang tanggal anggaran.',
-      empty: { icon: 'bi-clipboard-data', title: 'Belum ada anggaran', text: 'Buat anggaran bulanan, lalu bagi ke kategori pengeluaran.' },
+      intro: 'Nominal anggaran adalah jumlah alokasi per kategori (dan per pemilik). Isi alokasinya lewat tombol "Buka alokasi". "Terpakai" dihitung otomatis dari transaksi dan transfer tabungan.',
+      empty: { icon: 'bi-clipboard-data', title: 'Belum ada anggaran', text: 'Buat anggaran bulanan, lalu bagi ke kategori pengeluaran atau tabungan.' },
       deleteNote: 'Alokasi anggaran ikut terhapus.',
+      loadOptions: async () => ({ _totals: totalsByBudget(await listRows('budget_allocations')) }),
+      summary: (rows, e) => {
+        const today = todayISO();
+        const live = rows.filter((r) => r.status === 'active' && r.start_date <= today && today <= r.end_date);
+        const monthly = new Map(); let sum = 0;
+        live.forEach((r) => {
+          const f = MONTH_FACTOR[r.period_type] ?? 1;
+          (e.opts._totals.get(r.id)?.byOwner ?? new Map()).forEach((amt, k) => { monthly.set(k, (monthly.get(k) ?? 0) + amt * f); sum += amt * f; });
+        });
+        return stat('bi-calendar-month', 'Total anggaran per bulan', rupiah(sum), `${live.length} anggaran aktif · tahunan ÷ 12`, 'col-12 col-lg-3') + ownerStats(e, monthly, ' / bulan');
+      },
       actions: [{ action: 'open', icon: 'bi-box-arrow-in-right', cls: 'success', label: 'Buka alokasi', run: (r) => { env.page.open = r; env.refresh(); } }],
       fields: [{ name: 'name', label: 'Nama', required: true, max: 100, placeholder: 'mis. Anggaran Desember 2026' }, { name: 'period_type', label: 'Periode', type: 'select', options: selectOptions(PERIOD), default: 'monthly', col: 'col-sm-6' },
         { name: 'status', label: 'Status', type: 'select', options: selectOptions(BUDGET_STATUS), default: 'draft', col: 'col-sm-6' },
         { name: 'start_date', label: 'Mulai', type: 'date', required: true, col: 'col-sm-6' }, { name: 'end_date', label: 'Selesai', type: 'date', required: true, col: 'col-sm-6' }],
-      columns: [{ label: 'Anggaran', render: (r) => `<div class="fw-bold">${esc(r.name)}</div>${sub(PERIOD[r.period_type])}` }, { label: 'Rentang', render: (r) => `${esc(fmtDate(r.start_date))} – ${esc(fmtDate(r.end_date))}` },
+      columns: [{ label: 'Anggaran', render: (r) => `<div class="fw-bold">${esc(r.name)}</div>${sub(PERIOD[r.period_type])}` },
+        { label: 'Nominal', cls: 'text-nowrap', render: (r, e) => {
+          const t = e.opts._totals.get(r.id);
+          if (!t) return '<span class="text-muted">Belum ada alokasi</span>';
+          const owners = [...t.byOwner.entries()].map(([k, v]) => `${ownerName(e, k)} ${rupiah(v)}`).join(' · ');
+          const perMonth = r.period_type !== 'monthly' ? `≈ ${rupiah(t.total * (MONTH_FACTOR[r.period_type] ?? 1))} / bulan` : '';
+          return `<div class="fw-bold">${esc(rupiah(t.total))}</div>${perMonth ? `<div class="small text-muted">${esc(perMonth)}</div>` : ''}<div class="small text-muted">${esc(owners)}</div>`;
+        } },
+        { label: 'Rentang', render: (r) => `${esc(fmtDate(r.start_date))} – ${esc(fmtDate(r.end_date))}` },
         { label: 'Status', render: (r) => labelOf(BUDGET_STATUS, r.status) }],
     }, { ...env });
     return;
@@ -42,18 +85,28 @@ export async function renderBudgets(body, env) {
   const box = detailShell(body, env, open.name, `${esc(PERIOD[open.period_type])} · ${esc(fmtDate(open.start_date))} – ${esc(fmtDate(open.end_date))}`);
   await mountSection(box, {
     table: 'budget_allocations', noun: 'alokasi', addLabel: 'Alokasi Baru', order: [['created_at', true]],
+    intro: 'Satu kategori boleh dialokasikan terpisah untuk tiap pemilik (mis. Makanan untuk Adit dan untuk Ryka). Saat mencatat transaksi atau transfer, pilih alokasinya agar terhitung tepat; yang hanya memilih kategori dihitung otomatis bila kategorinya punya satu alokasi saja.',
     loadOptions: async () => {
       const [cats, progress] = await Promise.all([listRows('transaction_categories', { order: [['name', true]] }), listRows('v_budget_progress', { eq: { budget_id: open.id } })]);
-      return { category_id: cats.filter((c) => c.type === 'expense' && c.is_active).map((c) => ({ value: c.id, label: c.name })), _names: new Map(cats.map((c) => [c.id, c.name])), _spent: new Map(progress.map((p) => [p.category_id, Number(p.spent_amount)])) };
+      return {
+        category_id: cats.filter((c) => (c.type === 'expense' || c.type === 'saving') && c.is_active).map((c) => ({ value: c.id, label: c.type === 'saving' ? `${c.name} (Tabungan)` : c.name })),
+        _cats: new Map(cats.map((c) => [c.id, c])), _spent: new Map(progress.map((p) => [p.allocation_id, Number(p.spent_amount)])),
+      };
     },
-    empty: { icon: 'bi-pie-chart', title: 'Belum ada alokasi', text: 'Tambahkan alokasi per kategori pengeluaran. Buat kategori dulu di tab Kategori bila belum ada.' },
+    empty: { icon: 'bi-pie-chart', title: 'Belum ada alokasi', text: 'Tambahkan alokasi per kategori pengeluaran atau tabungan. Buat kategori dulu di tab Kategori bila belum ada.' },
     summary: (rows, e) => {
-      const alloc = rows.reduce((s, r) => s + Number(r.allocated_amount), 0); const spent = rows.reduce((s, r) => s + (e.opts._spent.get(r.category_id) ?? 0), 0);
-      return stat('bi-clipboard-data', 'Total Anggaran', rupiah(alloc)) + stat('bi-cash-stack', 'Terpakai', rupiah(spent)) + stat('bi-wallet2', 'Sisa', rupiah(alloc - spent), alloc - spent < 0 ? 'Melebihi anggaran' : '');
+      const alloc = rows.reduce((t, r) => t + Number(r.allocated_amount), 0); const spent = rows.reduce((t, r) => t + (e.opts._spent.get(r.id) ?? 0), 0);
+      const byOwner = new Map(); rows.forEach((r) => byOwner.set(ownerKey(r), (byOwner.get(ownerKey(r)) ?? 0) + Number(r.allocated_amount)));
+      return stat('bi-clipboard-data', 'Total Anggaran', rupiah(alloc)) + stat('bi-cash-stack', 'Terpakai', rupiah(spent)) + stat('bi-wallet2', 'Sisa', rupiah(alloc - spent), alloc - spent < 0 ? 'Melebihi anggaran' : '')
+        + (rows.length ? ownerStats(e, byOwner, ' (alokasi)') : '');
     },
-    fields: [{ name: 'category_id', label: 'Kategori pengeluaran', type: 'ref', required: true }, { name: 'allocated_amount', label: 'Alokasi (Rp)', type: 'number', min: 0, required: true }, { name: 'notes', label: 'Catatan', max: 200 }],
-    columns: [{ label: 'Kategori', render: (r, e) => `<div class="fw-bold">${esc(e.opts._names.get(r.category_id) ?? '—')}</div>${sub(r.notes)}` }, { label: 'Alokasi', render: (r) => esc(rupiah(r.allocated_amount)) },
-      { label: 'Terpakai', render: (r, e) => { const sp = e.opts._spent.get(r.category_id) ?? 0; const pct = Number(r.allocated_amount) ? Math.round(sp / Number(r.allocated_amount) * 1000) / 10 : 0;
+    fields: [{ name: 'category_id', label: 'Kategori (pengeluaran / tabungan)', type: 'ref', required: true },
+      { name: 'owner_id', label: 'Pemilik alokasi', type: 'member', blankLabel: 'Bersama', col: 'col-sm-6' },
+      { name: 'allocated_amount', label: 'Alokasi (Rp)', type: 'number', min: 0, required: true, col: 'col-sm-6' }, { name: 'notes', label: 'Catatan', max: 200 }],
+    columns: [{ label: 'Kategori', render: (r, e) => { const c = e.opts._cats.get(r.category_id); return `<div class="fw-bold">${esc(c?.name ?? '—')}</div>${c?.type === 'saving' ? '<span class="badge text-bg-info">Tabungan</span> ' : ''}${sub(r.notes)}`; } },
+      { label: 'Pemilik', render: (r, e) => esc(r.owner_id ? e.memberName(r.owner_id) : 'Bersama') },
+      { label: 'Alokasi', render: (r) => esc(rupiah(r.allocated_amount)) },
+      { label: 'Terpakai', render: (r, e) => { const sp = e.opts._spent.get(r.id) ?? 0; const pct = Number(r.allocated_amount) ? Math.round(sp / Number(r.allocated_amount) * 1000) / 10 : 0;
         return `${esc(rupiah(sp))}<div class="${pct > 100 ? 'text-danger' : ''}">${bar(Math.min(pct, 100), false)}${pct > 100 ? ` <small class="text-danger fw-bold">${num(pct)}%</small>` : ''}</div>`; } }],
   }, { ...env, fixed: { budget_id: open.id } });
 }

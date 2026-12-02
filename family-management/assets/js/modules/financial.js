@@ -2,16 +2,18 @@
 import * as api from '../data/financial.js';
 import { escapeHtml, formatRupiah, formatDateID, currentMonth, todayISO } from '../utils.js';
 import { renderBudgets, renderFunds, renderObligations } from './financial-plan.js';
+import { allocationPanelHtml, bindAllocationSlider } from '../money.js';
 import { emptyState, loadingState, pageHeader, showToast, formModal, confirmDialog, dbErrorMessage } from '../ui.js';
 
 const ACCOUNT_TYPES = { bank: 'Bank', cash: 'Tunai', e_wallet: 'E-Wallet', other: 'Lainnya' };
-const TYPE_LABEL = { income: 'Pemasukan', expense: 'Pengeluaran' };
+const TYPE_LABEL = { income: 'Pemasukan', expense: 'Pengeluaran', saving: 'Tabungan' };
 
 // Kategori standar (opsional, dibuat hanya jika pengguna menekan tombolnya).
 const STANDARD_CATEGORIES = [
   ...['Makanan & Belanja', 'Transportasi', 'Tagihan & Utilitas', 'Rumah Tangga', 'Kesehatan', 'Pendidikan', 'Hiburan', 'Sedekah & Donasi', 'Lainnya']
     .map((name) => ({ name, type: 'expense' })),
   ...['Gaji', 'Bonus', 'Usaha', 'Lainnya'].map((name) => ({ name, type: 'income' })),
+  ...['Tabungan Umum', 'Dana Liburan', 'Dana Pendidikan', 'Investasi'].map((name) => ({ name, type: 'saving' })),
 ];
 
 const TABS = [
@@ -45,6 +47,7 @@ export async function renderFinancial(root, ctx) {
     accounts: [],
     balances: [],
     categories: [],
+    allocations: [],
     members: [],
     planPage: { open: null },
     planUi: {},
@@ -67,10 +70,10 @@ export async function renderFinancial(root, ctx) {
   const fmtDate = (d) => formatDateID(d, { weekday: undefined, month: 'short' });
 
   async function loadRefs() {
-    const [accounts, balances, categories, members] = await Promise.all([
-      api.listAccounts(), api.listBalances(), api.listCategories(), api.listMembers(),
+    const [accounts, balances, categories, members, allocations] = await Promise.all([
+      api.listAccounts(), api.listBalances(), api.listCategories(), api.listMembers(), api.listAllocations(),
     ]);
-    Object.assign(state, { accounts, balances, categories, members });
+    Object.assign(state, { accounts, balances, categories, members, allocations });
   }
 
   const monthInput = (id) =>
@@ -208,7 +211,7 @@ export async function renderFinancial(root, ctx) {
             <tbody>${rows.map((t) => `<tr>
               <td class="text-nowrap">${escapeHtml(fmtDate(t.transaction_date))}</td>
               <td>${escapeHtml(t.description || '—')}</td>
-              <td>${escapeHtml(categoryName(t.category_id))}</td>
+              <td>${escapeHtml(categoryName(t.category_id))}${t.allocation_id ? `<div class="small text-muted">${escapeHtml(allocInfo(t.allocation_id))}</div>` : ''}</td>
               <td>${escapeHtml(accountName(t.account_id))}</td>
               <td class="text-end text-nowrap fw-bold ${t.transaction_type === 'income' ? 'text-success' : 'text-danger'}">${t.transaction_type === 'income' ? '+' : '−'} ${escapeHtml(formatRupiah(t.amount))}</td>
               <td class="text-end text-nowrap">
@@ -227,9 +230,10 @@ export async function renderFinancial(root, ctx) {
 
       const transferTable = transfers.length
         ? `<h2 class="section-title mt-4">Transfer Antar Akun</h2><div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
-            <thead><tr><th>Tanggal</th><th>Dari</th><th>Ke</th><th>Keterangan</th><th class="text-end">Nominal</th><th class="text-end">Aksi</th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Dari</th><th>Ke</th><th>Tabungan</th><th>Keterangan</th><th class="text-end">Nominal</th><th class="text-end">Aksi</th></tr></thead>
             <tbody>${transfers.map((x) => `<tr><td class="text-nowrap">${escapeHtml(fmtDate(x.transfer_date))}</td>
               <td>${escapeHtml(accountName(x.from_account_id))}</td><td>${escapeHtml(accountName(x.to_account_id))}</td>
+              <td>${x.category_id ? `${escapeHtml(categoryName(x.category_id))}${x.allocation_id ? `<div class="small text-muted">${escapeHtml(allocInfo(x.allocation_id))}</div>` : ''}` : '—'}</td>
               <td>${escapeHtml(x.description || '—')}</td><td class="text-end text-nowrap fw-bold">${escapeHtml(formatRupiah(x.amount))}</td>
               <td class="text-end"><button class="btn btn-sm btn-outline-danger" type="button" data-action="delete-transfer" data-id="${escapeHtml(x.id)}" aria-label="Hapus transfer"><i class="bi bi-trash"></i></button></td></tr>`).join('')}</tbody></table></div></div>`
         : '';
@@ -262,6 +266,87 @@ export async function renderFinancial(root, ctx) {
     opt('', 'Tanpa kategori', !selectedId) +
     state.categories.filter((c) => c.type === type && (c.is_active || c.id === selectedId)).map((c) => opt(c.id, c.name, c.id === selectedId)).join('');
 
+  /* ---------- pilih berdasarkan Kategori / Alokasi (+ slider persentase) ---------- */
+  const catType = (id) => state.categories.find((c) => c.id === id)?.type;
+  const ownerLabel = (id) => (id ? memberName(id) : 'Bersama');
+  const allocLabel = (a) => `${a.budget_name} · ${categoryName(a.category_id)} · ${ownerLabel(a.owner_id)} · ${formatRupiah(a.allocated_amount)}`;
+  const allocInfo = (id) => { const a = state.allocations.find((x) => x.allocation_id === id); return a ? `${a.budget_name} · ${ownerLabel(a.owner_id)}` : ''; };
+  const bad = (userMessage) => Object.assign(new Error('validasi'), { userMessage });
+
+  const pickerHtml = ({ allocationId, categoryLabel }) => `
+    <div data-pick-toggle class="mb-3"><label class="form-label d-block">Pilih berdasarkan</label>
+      <div class="btn-group w-100" role="group" aria-label="Pilih berdasarkan">
+        <input type="radio" class="btn-check" name="pick_by" id="pickCat" value="category"${allocationId ? '' : ' checked'}><label class="btn btn-outline-secondary" for="pickCat"><i class="bi bi-tag me-1"></i>Kategori</label>
+        <input type="radio" class="btn-check" name="pick_by" id="pickAlloc" value="allocation"${allocationId ? ' checked' : ''}><label class="btn btn-outline-secondary" for="pickAlloc"><i class="bi bi-pie-chart me-1"></i>Alokasi anggaran</label></div></div>
+    <div data-pane="category" class="mb-3"><label class="form-label" for="fCategory">${categoryLabel}</label><select class="form-select" id="fCategory" name="category_id"></select></div>
+    <div data-pane="allocation" class="mb-3 d-none"><label class="form-label" for="fAlloc">Alokasi</label><select class="form-select" id="fAlloc" name="allocation_id"></select>
+      <div class="form-text" data-alloc-hint></div></div>
+    ${allocationPanelHtml()}`;
+
+  /** getType(): 'income' | 'expense' | 'saving' (transfer). current: { allocation_id, category_id, amount } saat mengubah. */
+  function wirePicker(form, { getType, dateName, current = null }) {
+    const q = (sel) => form.querySelector(sel);
+    const catSel = q('#fCategory'); const allocSel = q('#fAlloc'); const hint = q('[data-alloc-hint]');
+    const amount = form.elements.amount; const dateEl = form.elements[dateName];
+    const mode = () => form.elements.pick_by.value;
+    const allocKind = () => { const t = getType(); return t === 'income' ? null : t === 'saving' ? 'saving' : 'expense'; };
+    const findAlloc = () => state.allocations.find((a) => a.allocation_id === allocSel.value);
+    const original = current?.allocation_id ?? null;
+    let selected = original ?? '';
+
+    const slider = bindAllocationSlider({
+      amountInput: amount, panel: q('[data-alloc-panel]'),
+      getAlloc: () => {
+        if (!allocKind() || mode() !== 'allocation') return null;
+        const a = findAlloc(); if (!a) return null;
+        const total = Number(a.allocated_amount);
+        const own = original && current?.allocation_id === a.allocation_id ? Number(current.amount) : 0;
+        return { total, left: total - Number(a.spent_amount) + own };
+      },
+    });
+
+    function renderCategory(sel) { catSel.innerHTML = categoryOptions(getType(), sel); }
+    function renderAllocations() {
+      const kind = allocKind(); const day = dateEl.value;
+      const items = state.allocations.filter((a) => kind && catType(a.category_id) === kind
+        && (a.allocation_id === original || (a.status === 'active' && (!day || (day >= a.start_date && day <= a.end_date)))));
+      if (!items.some((a) => a.allocation_id === selected)) selected = '';
+      allocSel.innerHTML = opt('', '— Pilih alokasi —', !selected) + items.map((a) => opt(a.allocation_id, allocLabel(a), a.allocation_id === selected)).join('');
+      allocSel.value = selected;
+      hint.textContent = items.length ? 'Kategori mengikuti alokasi yang dipilih. Geser slider untuk mengisi nominal sebagai persen dari alokasi.'
+        : 'Belum ada alokasi aktif untuk tanggal ini. Buat anggaran dan alokasi di tab Anggaran.';
+    }
+    function applyMode() {
+      const noAlloc = allocKind() === null;
+      if (noAlloc && mode() === 'allocation') form.elements.pick_by.value = 'category';
+      q('[data-pick-toggle]').classList.toggle('d-none', noAlloc);
+      const byAlloc = mode() === 'allocation';
+      q('[data-pane="category"]').classList.toggle('d-none', byAlloc);
+      q('[data-pane="allocation"]').classList.toggle('d-none', !byAlloc);
+      allocSel.required = byAlloc;
+      slider.refresh();
+    }
+
+    form.querySelectorAll('[name="pick_by"]').forEach((r) => r.addEventListener('change', applyMode));
+    allocSel.addEventListener('change', () => { selected = allocSel.value; slider.refresh(); });
+    dateEl.addEventListener('change', () => { renderAllocations(); slider.refresh(); });
+    renderCategory(current?.category_id);
+    renderAllocations();
+    applyMode();
+
+    return {
+      onTypeChange() { renderCategory(null); selected = ''; renderAllocations(); applyMode(); },
+      read() {
+        if (allocKind() && mode() === 'allocation') {
+          const a = findAlloc();
+          if (!a) throw bad('Pilih alokasi anggaran.');
+          return { allocation_id: a.allocation_id, category_id: a.category_id };
+        }
+        return { allocation_id: null, category_id: catSel.value || null };
+      },
+    };
+  }
+
   function openTransactionForm(tx = null) {
     if (!activeAccounts().length && !tx) {
       showToast('Tambahkan akun terlebih dahulu di tab Akun.', 'warning');
@@ -269,22 +354,21 @@ export async function renderFinancial(root, ctx) {
     }
     const type = tx?.transaction_type ?? 'expense';
     const accountOptions = state.accounts.filter((a) => a.is_active || a.id === tx?.account_id).map((a) => opt(a.id, accountLabel(a), a.id === tx?.account_id)).join('');
+    let picker = null;
     const { form } = formModal({
       title: tx ? 'Ubah Transaksi' : 'Tambah Transaksi',
       bodyHtml: `
         <div class="mb-3"><label class="form-label" for="fType">Jenis</label>
           <select class="form-select" id="fType" name="transaction_type" required>${opt('expense', 'Pengeluaran', type === 'expense')}${opt('income', 'Pemasukan', type === 'income')}</select></div>
+        ${pickerHtml({ allocationId: tx?.allocation_id, categoryLabel: 'Kategori' })}
         <div class="row g-3 mb-3">
           <div class="col-sm-6"><label class="form-label" for="fAmount">Nominal (Rp)</label>
             <input class="form-control" id="fAmount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="${escapeHtml(tx?.amount ?? '')}" required>
             <div class="invalid-feedback">Nominal harus lebih dari 0.</div></div>
           <div class="col-sm-6"><label class="form-label" for="fDate">Tanggal</label>
             <input class="form-control" id="fDate" name="transaction_date" type="date" value="${escapeHtml(tx?.transaction_date ?? todayISO())}" required></div></div>
-        <div class="row g-3 mb-3">
-          <div class="col-sm-6"><label class="form-label" for="fAccount">Akun</label>
-            <select class="form-select" id="fAccount" name="account_id" required>${accountOptions}</select></div>
-          <div class="col-sm-6"><label class="form-label" for="fCategory">Kategori</label>
-            <select class="form-select" id="fCategory" name="category_id">${categoryOptions(type, tx?.category_id)}</select></div></div>
+        <div class="mb-3"><label class="form-label" for="fAccount">Akun</label>
+          <select class="form-select" id="fAccount" name="account_id" required>${accountOptions}</select></div>
         <div class="mb-1"><label class="form-label" for="fDesc">Keterangan</label>
           <input class="form-control" id="fDesc" name="description" maxlength="200" value="${escapeHtml(tx?.description ?? '')}"></div>`,
       onSubmit: async (f) => {
@@ -294,8 +378,8 @@ export async function renderFinancial(root, ctx) {
           amount: Number(d.get('amount')),
           transaction_date: d.get('transaction_date'),
           account_id: d.get('account_id'),
-          category_id: d.get('category_id') || null,
           description: d.get('description').trim() || null,
+          ...picker.read(),
         };
         if (tx) await api.updateTransaction(tx.id, payload);
         else await api.createTransaction(payload);
@@ -303,9 +387,8 @@ export async function renderFinancial(root, ctx) {
         await reloadAll();
       },
     });
-    form.querySelector('#fType').addEventListener('change', (e) => {
-      form.querySelector('#fCategory').innerHTML = categoryOptions(e.target.value, null);
-    });
+    picker = wirePicker(form, { getType: () => form.querySelector('#fType').value, dateName: 'transaction_date', current: tx });
+    form.querySelector('#fType').addEventListener('change', () => picker.onTypeChange());
   }
 
   function openTransferForm() {
@@ -314,14 +397,16 @@ export async function renderFinancial(root, ctx) {
       showToast('Transfer membutuhkan minimal dua akun aktif.', 'warning');
       return;
     }
-    const options = (skip) => accounts.map((a) => opt(a.id, accountLabel(a))).join('');
-    formModal({
+    const options = () => accounts.map((a) => opt(a.id, accountLabel(a))).join('');
+    let picker = null;
+    const { form } = formModal({
       title: 'Transfer Antar Akun',
       bodyHtml: `
         <div class="row g-3 mb-3">
           <div class="col-sm-6"><label class="form-label" for="tFrom">Dari akun</label><select class="form-select" id="tFrom" name="from_account_id" required>${options()}</select></div>
           <div class="col-sm-6"><label class="form-label" for="tTo">Ke akun</label>
             <select class="form-select" id="tTo" name="to_account_id" required>${accounts.map((a, i) => opt(a.id, accountLabel(a), i === 1)).join('')}</select></div></div>
+        ${pickerHtml({ allocationId: null, categoryLabel: 'Kategori tabungan (opsional)' })}
         <div class="row g-3 mb-3">
           <div class="col-sm-6"><label class="form-label" for="tAmount">Nominal (Rp)</label>
             <input class="form-control" id="tAmount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required>
@@ -329,12 +414,12 @@ export async function renderFinancial(root, ctx) {
           <div class="col-sm-6"><label class="form-label" for="tDate">Tanggal</label>
             <input class="form-control" id="tDate" name="transfer_date" type="date" value="${todayISO()}" required></div></div>
         <div class="mb-1"><label class="form-label" for="tDesc">Keterangan</label><input class="form-control" id="tDesc" name="description" maxlength="200"></div>
-        <p class="small text-muted mt-3 mb-0">Transfer tidak dihitung sebagai pemasukan atau pengeluaran keluarga.</p>`,
+        <p class="small text-muted mt-3 mb-0">Transfer tidak dihitung sebagai pemasukan atau pengeluaran keluarga. Bila memakai kategori atau alokasi Tabungan, jumlahnya dihitung sebagai "terpakai" pada anggaran.</p>`,
       submitLabel: 'Transfer',
       onSubmit: async (f) => {
         const d = new FormData(f);
         if (d.get('from_account_id') === d.get('to_account_id')) {
-          throw Object.assign(new Error('same'), { userMessage: 'Akun asal dan tujuan tidak boleh sama.' });
+          throw bad('Akun asal dan tujuan tidak boleh sama.');
         }
         await api.createTransfer({
           from_account_id: d.get('from_account_id'),
@@ -342,11 +427,13 @@ export async function renderFinancial(root, ctx) {
           amount: Number(d.get('amount')),
           transfer_date: d.get('transfer_date'),
           description: d.get('description').trim() || null,
+          ...picker.read(),
         });
         showToast('Transfer dicatat.');
         await reloadAll();
       },
     });
+    picker = wirePicker(form, { getType: () => 'saving', dateName: 'transfer_date' });
   }
 
   /* ---------- Akun ---------- */
@@ -412,9 +499,10 @@ export async function renderFinancial(root, ctx) {
   async function renderCategories() {
     const column = (type) => {
       const items = state.categories.filter((c) => c.type === type);
-      return `<div class="col-md-6"><div class="card h-100"><div class="card-body">
+      return `<div class="col-md-4"><div class="card h-100"><div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="section-title mb-0">${TYPE_LABEL[type]}</h2>
           <button class="btn btn-sm btn-outline-secondary" type="button" data-action="add-category" data-type="${type}"><i class="bi bi-plus-lg me-1"></i>Tambah</button></div>
+        ${type === 'saving' ? '<p class="small text-muted">Dipakai pada transfer antar akun; jumlahnya dihitung sebagai bagian anggaran.</p>' : ''}
         ${items.length
           ? `<ul class="list-group list-group-flush">${items.map((c) => `<li class="list-group-item d-flex justify-content-between align-items-center px-0">
               <span class="${c.is_active ? '' : 'text-muted text-decoration-line-through'}">${escapeHtml(c.name)}</span>
@@ -428,7 +516,7 @@ export async function renderFinancial(root, ctx) {
         text: 'Buat kategori standar sebagai titik awal (bisa diubah kapan saja), atau tambahkan sendiri.',
         actionHtml: '<button class="btn btn-gold" type="button" data-action="seed-categories"><i class="bi bi-magic me-1"></i>Buat Kategori Standar</button>',
       })}</div></div>`}
-      <div class="row g-3">${column('expense')}${column('income')}</div>`;
+      <div class="row g-3">${column('expense')}${column('income')}${column('saving')}</div>`;
 
     body.querySelector('[data-action="seed-categories"]')?.addEventListener('click', async (e) => {
       e.currentTarget.disabled = true;

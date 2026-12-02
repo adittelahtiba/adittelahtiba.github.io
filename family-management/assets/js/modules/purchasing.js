@@ -246,7 +246,7 @@ export async function renderPurchasing(root, ctx) {
             <div class="col-12 col-md-4"><input class="form-control form-control-sm" name="item_name" placeholder="Nama item" maxlength="120" required aria-label="Nama item"></div>
             <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="quantity" type="number" min="0.01" step="0.01" value="1" required aria-label="Jumlah"></div>
             <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="unit" placeholder="Satuan" maxlength="20" aria-label="Satuan"></div>
-            <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="estimated_unit_price" type="number" min="0" step="0.01" placeholder="Harga" aria-label="Harga satuan"></div>
+            <div class="col-4 col-md-2"><input class="form-control form-control-sm" name="estimated_unit_price" data-money type="number" min="0" step="0.01" placeholder="Harga" aria-label="Harga satuan"></div>
             <div class="col-12 col-md-2"><button class="btn btn-sm btn-navy w-100" type="submit">Tambah</button></div></form>
 
           <h3 class="section-title">Perbandingan Alternatif</h3>
@@ -261,7 +261,7 @@ export async function renderPurchasing(root, ctx) {
             <div class="col-12 col-md-3"><input class="form-control form-control-sm" name="product_name" placeholder="Produk" maxlength="120" required aria-label="Produk"></div>
             <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="brand" placeholder="Merek" maxlength="60" aria-label="Merek"></div>
             <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="store_name" placeholder="Toko" maxlength="60" aria-label="Toko"></div>
-            <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="price" type="number" min="0" step="0.01" placeholder="Harga" aria-label="Harga"></div>
+            <div class="col-6 col-md-2"><input class="form-control form-control-sm" name="price" data-money type="number" min="0" step="0.01" placeholder="Harga" aria-label="Harga"></div>
             <div class="col-6 col-md-3"><input class="form-control form-control-sm" name="product_url" type="url" placeholder="https://…" aria-label="Tautan produk"></div>
             <div class="col-12"><button class="btn btn-sm btn-navy" type="submit">Tambah alternatif</button></div></form>`);
         bind(items, alts);

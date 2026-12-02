@@ -28,6 +28,7 @@ import { renderAssetFuture } from './modules/asset-future.js';
 import { listRows } from './data/common.js';
 import { loadToday } from './data/today.js';
 import { enableTableSearch } from './table-search.js';
+import { enableMoneyInputs } from './money.js';
 import { bellHtml, initNotifications, registerServiceWorker } from './notifications.js';
 import { getDashboardEvents } from './data/schedule.js';
 import { getDashboardTasks } from './data/household.js';
@@ -247,6 +248,7 @@ async function bootProtectedPage(page) {
   const ctx = await loadUserContext(session);
   const root = renderShell(page, ctx);
   enableTableSearch(root);
+  enableMoneyInputs();
   registerServiceWorker();
   if (ctx.membership) initNotifications(ctx);
 

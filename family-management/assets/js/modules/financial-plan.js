@@ -1,11 +1,12 @@
 // Tab perencanaan Financial: Anggaran (+alokasi), Dana Darurat (+kontribusi), Kewajiban (+pembayaran).
 // Menggunakan mesin crud.js; semua angka turunan (terpakai, saldo, sisa) dihitung view database.
-import { mountSection, esc, fmtDate, rupiah, sub, selectOptions, labelOf, stat, bar, num } from './crud.js';
+import { mountSection, esc, fmtDate, rupiah, sub, selectOptions, labelOf, stat, bar, num, bad } from './crud.js';
 import { listRows, updateRow } from '../data/common.js';
 import { todayISO } from '../utils.js';
 
 const BUDGET_STATUS = { draft: ['Draf', 'secondary'], active: ['Aktif', 'success'], closed: ['Ditutup', 'dark'] };
-const PERIOD = { weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan' };
+const PERIOD = { weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan', months: 'Per N bulan (2 bulan, 3 bulan sekali, dst.)' };
+const periodLabel = (r) => (r.period_type === 'months' ? `Setiap ${r.period_months} bulan` : PERIOD[r.period_type]);
 const FUND_STATUS = { active: ['Berjalan', 'primary'], achieved: ['Tercapai', 'success'], paused: ['Dijeda', 'warning'], closed: ['Ditutup', 'dark'] };
 const CONTRIB = { deposit: ['Setoran', 'success'], withdrawal: ['Penarikan', 'warning'] };
 const OBL_TYPE = { debt: 'Utang', installment: 'Cicilan', bill: 'Tagihan', other: 'Lainnya' };
@@ -22,8 +23,16 @@ function detailShell(body, env, title, subtitle) {
 }
 
 /* ---------- Anggaran ---------- */
-// Total anggaran = jumlah alokasi. Ekuivalen per bulan: bulanan ×1, tahunan ÷12, mingguan ×52÷12.
+// Total anggaran = jumlah alokasi. Ekuivalen per bulan: bulanan ×1, tahunan ÷12, mingguan ×52÷12, per N bulan ÷N.
 const MONTH_FACTOR = { weekly: 52 / 12, monthly: 1, yearly: 1 / 12 };
+const monthlyFactor = (r) => (r.period_type === 'months' ? 1 / (Number(r.period_months) || 1) : MONTH_FACTOR[r.period_type] ?? 1);
+const budgetValidate = (p) => {
+  dateOrder(p);
+  if (p.period_type === 'months') {
+    const n = Number(p.period_months);
+    if (!Number.isInteger(n) || n < 2 || n > 120) throw bad('Jumlah bulan per periode harus bilangan bulat 2–120.');
+  } else p.period_months = null;
+};
 const NO_OWNER = '_none';
 const ownerKey = (a) => a.owner_id ?? NO_OWNER;
 const ownerName = (env, key) => (key === NO_OWNER ? 'Bersama' : env.members.find((m) => m.user_id === key)?.full_name ?? 'Anggota');
@@ -40,17 +49,22 @@ function totalsByBudget(allocs) {
   return out;
 }
 
-/** Kartu total per pemilik (anggota selalu tampil; "Bersama" hanya bila ada nilainya). */
+/** Kartu total per pemilik. Alokasi "Bersama" dibagi rata ke semua anggota (bagi 2 untuk Adit & Ryka) dan ditambahkan
+ *  ke total tiap anggota; kartu "Bersama" tetap tampil sebagai informasi (bukan untuk dijumlahkan lagi). */
 function ownerStats(env, byOwner, suffix) {
-  const keys = [...env.members.map((m) => m.user_id), NO_OWNER].filter((k) => k !== NO_OWNER || (byOwner.get(NO_OWNER) ?? 0) > 0);
-  return keys.map((k) => stat('bi-person', `${ownerName(env, k)}${suffix}`, rupiah(byOwner.get(k) ?? 0))).join('');
+  const n = Math.max(env.members.length, 1);
+  const shared = byOwner.get(NO_OWNER) ?? 0;
+  const cards = env.members.map((m) => stat('bi-person', `${ownerName(env, m.user_id)}${suffix}`, rupiah((byOwner.get(m.user_id) ?? 0) + shared / n),
+    shared > 0 ? `Pribadi ${rupiah(byOwner.get(m.user_id) ?? 0)} + Bersama ${rupiah(shared)} ÷ ${n}` : ''));
+  if (shared > 0) cards.push(stat('bi-people', `Bersama${suffix}`, rupiah(shared), `Dibagi rata ke ${n} anggota (sudah termasuk di atas)`));
+  return cards.join('');
 }
 
 export async function renderBudgets(body, env) {
   const open = env.page.open;
   if (!open) {
     await mountSection(body, {
-      table: 'budgets', noun: 'anggaran', addLabel: 'Anggaran Baru', order: [['start_date', false]], validate: dateOrder,
+      table: 'budgets', noun: 'anggaran', addLabel: 'Anggaran Baru', order: [['start_date', false]], validate: budgetValidate,
       intro: 'Nominal anggaran adalah jumlah alokasi per kategori (dan per pemilik). Isi alokasinya lewat tombol "Buka alokasi". "Terpakai" dihitung otomatis dari transaksi dan transfer tabungan.',
       empty: { icon: 'bi-clipboard-data', title: 'Belum ada anggaran', text: 'Buat anggaran bulanan, lalu bagi ke kategori pengeluaran atau tabungan.' },
       deleteNote: 'Alokasi anggaran ikut terhapus.',
@@ -60,7 +74,7 @@ export async function renderBudgets(body, env) {
         const live = rows.filter((r) => r.status === 'active' && r.start_date <= today && today <= r.end_date);
         const monthly = new Map(); let sum = 0;
         live.forEach((r) => {
-          const f = MONTH_FACTOR[r.period_type] ?? 1;
+          const f = monthlyFactor(r);
           (e.opts._totals.get(r.id)?.byOwner ?? new Map()).forEach((amt, k) => { monthly.set(k, (monthly.get(k) ?? 0) + amt * f); sum += amt * f; });
         });
         return stat('bi-calendar-month', 'Total anggaran per bulan', rupiah(sum), `${live.length} anggaran aktif · tahunan ÷ 12`, 'col-12 col-lg-3') + ownerStats(e, monthly, ' / bulan');
@@ -68,13 +82,14 @@ export async function renderBudgets(body, env) {
       actions: [{ action: 'open', icon: 'bi-box-arrow-in-right', cls: 'success', label: 'Buka alokasi', run: (r) => { env.page.open = r; env.refresh(); } }],
       fields: [{ name: 'name', label: 'Nama', required: true, max: 100, placeholder: 'mis. Anggaran Desember 2026' }, { name: 'period_type', label: 'Periode', type: 'select', options: selectOptions(PERIOD), default: 'monthly', col: 'col-sm-6' },
         { name: 'status', label: 'Status', type: 'select', options: selectOptions(BUDGET_STATUS), default: 'draft', col: 'col-sm-6' },
+        { name: 'period_months', label: 'Jumlah bulan per periode', type: 'number', min: 2, maxValue: 120, step: 1, showWhen: { field: 'period_type', equals: 'months' }, col: 'col-sm-6', help: 'Mis. 3 = anggaran untuk 3 bulan sekali. Atur tanggal Mulai–Selesai selama periode itu.' },
         { name: 'start_date', label: 'Mulai', type: 'date', required: true, col: 'col-sm-6' }, { name: 'end_date', label: 'Selesai', type: 'date', required: true, col: 'col-sm-6' }],
-      columns: [{ label: 'Anggaran', render: (r) => `<div class="fw-bold">${esc(r.name)}</div>${sub(PERIOD[r.period_type])}` },
+      columns: [{ label: 'Anggaran', render: (r) => `<div class="fw-bold">${esc(r.name)}</div>${sub(periodLabel(r))}` },
         { label: 'Nominal', cls: 'text-nowrap', render: (r, e) => {
           const t = e.opts._totals.get(r.id);
           if (!t) return '<span class="text-muted">Belum ada alokasi</span>';
           const owners = [...t.byOwner.entries()].map(([k, v]) => `${ownerName(e, k)} ${rupiah(v)}`).join(' · ');
-          const perMonth = r.period_type !== 'monthly' ? `≈ ${rupiah(t.total * (MONTH_FACTOR[r.period_type] ?? 1))} / bulan` : '';
+          const perMonth = r.period_type !== 'monthly' ? `≈ ${rupiah(t.total * monthlyFactor(r))} / bulan` : '';
           return `<div class="fw-bold">${esc(rupiah(t.total))}</div>${perMonth ? `<div class="small text-muted">${esc(perMonth)}</div>` : ''}<div class="small text-muted">${esc(owners)}</div>`;
         } },
         { label: 'Rentang', render: (r) => `${esc(fmtDate(r.start_date))} – ${esc(fmtDate(r.end_date))}` },
@@ -82,7 +97,7 @@ export async function renderBudgets(body, env) {
     }, { ...env });
     return;
   }
-  const box = detailShell(body, env, open.name, `${esc(PERIOD[open.period_type])} · ${esc(fmtDate(open.start_date))} – ${esc(fmtDate(open.end_date))}`);
+  const box = detailShell(body, env, open.name, `${esc(periodLabel(open))} · ${esc(fmtDate(open.start_date))} – ${esc(fmtDate(open.end_date))}`);
   await mountSection(box, {
     table: 'budget_allocations', noun: 'alokasi', addLabel: 'Alokasi Baru', order: [['created_at', true]],
     intro: 'Satu kategori boleh dialokasikan terpisah untuk tiap pemilik (mis. Makanan untuk Adit dan untuk Ryka). Saat mencatat transaksi atau transfer, pilih alokasinya agar terhitung tepat; yang hanya memilih kategori dihitung otomatis bila kategorinya punya satu alokasi saja.',

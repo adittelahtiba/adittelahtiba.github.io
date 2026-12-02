@@ -224,10 +224,16 @@
 
 ## AG. Anggaran per pemilik, Tabungan, alokasi, label rupiah (migration 023)
 - [ ] Migration 023 berhasil (aman dijalankan ulang); `023_budget_allocations.test.sql` → `PASS FA1`–`FA5`; test 003 dan 017 tetap lolos.
-- [ ] **Anggaran:** daftar menampilkan kolom **Nominal** (total alokasi, rincian per pemilik, dan "≈ per bulan" untuk tahunan/mingguan). Di atas tabel: **Total anggaran per bulan** (bulanan + tahunan ÷ 12; hanya anggaran *Aktif* yang rentangnya mencakup hari ini) beserta total per pemilik (Adit, Ryka, Bersama).
+- [ ] **Anggaran:** daftar menampilkan kolom **Nominal** (total alokasi, rincian per pemilik, dan "≈ per bulan" untuk tahunan/mingguan). Di atas tabel: **Total anggaran per bulan** (bulanan + tahunan ÷ 12; hanya anggaran *Aktif* yang rentangnya mencakup hari ini) beserta total per pemilik. Total Adit/Ryka sudah **termasuk alokasi Bersama ÷ 2** (keterangan pada kartu: "Pribadi … + Bersama … ÷ 2"); kartu Bersama hanya informasi.
 - [ ] **Alokasi:** form punya **Pemilik alokasi** (Bersama/anggota) dan kategori Pengeluaran **atau** Tabungan. Kategori yang sama dapat dialokasikan terpisah untuk Adit dan Ryka; duplikat pemilik+kategori ditolak. Ringkasan alokasi memuat total per pemilik.
 - [ ] **Kategori:** tab Kategori punya kolom **Tabungan**; kategori tabungan hanya muncul di transfer, bukan di transaksi.
 - [ ] **Transaksi:** pilih berdasarkan **Kategori** atau **Alokasi anggaran**. Mode Alokasi: kategori mengikuti alokasi; slider 0–100% mengisi nominal sebagai persen alokasi; mengetik nominal menggerakkan slider; peringatan bila melebihi sisa. Pemasukan hanya bisa memilih kategori. Alokasi yang tanggalnya di luar rentang anggaran tidak tampil.
 - [ ] **Transfer:** kategori tabungan atau alokasi tabungan (opsional); transfer biasa tanpa kategori tetap bisa. Transfer berkategori/berlaokasi menambah "Terpakai" pada alokasi tabungan, dan tidak masuk Pemasukan/Pengeluaran di Ringkasan.
 - [ ] "Terpakai" per alokasi benar: transaksi yang ditautkan dihitung ke alokasinya; yang hanya memilih kategori dihitung otomatis bila kategori itu punya satu alokasi pada anggaran tersebut.
 - [ ] **Label rupiah:** semua input bernominal (transaksi, transfer, akun, alokasi, Household, Purchasing, Asset & Future, dll.) menampilkan "Rp …" real-time di atas kolom; ikut berubah saat slider digeser; hilang-muncul benar di modal baru.
+
+## AH. Anggaran per N bulan (migration 024)
+- [ ] Migration 024 berhasil (aman diulang); `024_budget_period_months.test.sql` → `PASS BM1`–`BM2`; test 003 dan 023 tetap lolos.
+- [ ] Form Anggaran: pilihan Periode memuat **Per N bulan**; kolom "Jumlah bulan per periode" hanya muncul saat itu dipilih; nilai di luar 2–120 ditolak.
+- [ ] Anggaran 3 bulan sekali bernominal Rp 900.000 tampil "Setiap 3 bulan", dengan "≈ Rp 300.000 / bulan", dan ikut menambah **Total anggaran per bulan** sebesar Rp 300.000 (total ÷ jumlah bulan).
+- [ ] Anggaran lama (mingguan/bulanan/tahunan) tidak berubah.

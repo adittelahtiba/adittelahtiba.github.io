@@ -29,6 +29,14 @@ export const bad = (msg) => Object.assign(new Error('validasi'), { userMessage: 
 export const selectOptions = (map) => Object.entries(map).map(([value, pair]) => ({ value, label: Array.isArray(pair) ? pair[0] : pair }));
 
 /* ---------- formulir ---------- */
+// Kolom bersyarat: field.showWhen = { field, equals } hanya tampil bila field lain bernilai tertentu.
+const showAttr = (f) => (f.showWhen ? ` data-show-field="${escapeHtml(f.showWhen.field)}" data-show-value="${escapeHtml(f.showWhen.equals)}"` : '');
+const syncConditional = (form) => form.querySelectorAll('[data-show-field]').forEach((w) => {
+  const on = form.elements[w.dataset.showField]?.value === w.dataset.showValue;
+  w.classList.toggle('d-none', !on);
+  w.querySelectorAll('input,select,textarea').forEach((el) => { el.disabled = !on; });
+});
+
 function fieldHtml(f, value, env) {
   const id = `f_${f.name}`;
   const v = value ?? f.default ?? '';
@@ -58,12 +66,12 @@ function fieldHtml(f, value, env) {
         ${value ? `<div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="${id}__rm" name="${f.name}__remove"><label class="form-check-label" for="${id}__rm">Hapus berkas saat ini (${escapeHtml(fileDisplayName(value))})</label></div>` : ''}`;
       break;
     case 'checkbox':
-      return `<div class="${f.col ?? 'col-12'}"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="${id}" name="${f.name}"${value ?? f.default ? ' checked' : ''}>
+      return `<div class="${f.col ?? 'col-12'}"${showAttr(f)}><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="${id}" name="${f.name}"${value ?? f.default ? ' checked' : ''}>
         <label class="form-check-label" for="${id}">${escapeHtml(f.label)}</label></div>${help}</div>`;
     default:
       control = `<input class="form-control" id="${id}" name="${f.name}" type="${f.type ?? 'text'}" maxlength="${f.max ?? 200}" value="${escapeHtml(v)}"${f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : ''}${req}>`;
   }
-  return `<div class="${f.col ?? 'col-12'}"><label class="form-label" for="${id}">${escapeHtml(f.label)}</label>${control}${feedback}${help}</div>`;
+  return `<div class="${f.col ?? 'col-12'}"${showAttr(f)}><label class="form-label" for="${id}">${escapeHtml(f.label)}</label>${control}${feedback}${help}</div>`;
 }
 
 function readField(f, form) {
@@ -141,7 +149,7 @@ export async function mountSection(container, cfg, env) {
 
   function openForm(row) {
     const fields = cfg.fields;
-    formModal({
+    const { form: modalForm } = formModal({
       title: row ? `Ubah ${cfg.noun ?? 'Data'}` : (cfg.addLabel ?? 'Tambah'), size: cfg.size ?? (fields.length > 6 ? 'modal-lg' : ''),
       bodyHtml: `<div class="row g-3">${fields.map((f) => fieldHtml(f, row ? row[f.name] : undefined, env)).join('')}</div>${cfg.formNote ? `<p class="small text-muted mt-3 mb-0">${escapeHtml(cfg.formNote)}</p>` : ''}`,
       onSubmit: async (form) => {
@@ -171,6 +179,8 @@ export async function mountSection(container, cfg, env) {
         await env.refresh();
       },
     });
+    modalForm.addEventListener('change', () => syncConditional(modalForm));
+    syncConditional(modalForm);
   }
   return rows;
 }

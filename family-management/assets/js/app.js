@@ -23,6 +23,7 @@ import { renderFamilySocial, daysUntil } from './modules/family-social.js';
 import { renderCareer } from './modules/career.js';
 import { renderParenting } from './modules/parenting.js';
 import { renderRecipes } from './modules/recipes.js';
+import { renderRoutines } from './modules/routines.js';
 import { renderAssetFuture } from './modules/asset-future.js';
 import { listRows } from './data/common.js';
 import { loadToday } from './data/today.js';
@@ -31,7 +32,7 @@ import { bellHtml, initNotifications, registerServiceWorker } from './notificati
 import { getDashboardEvents } from './data/schedule.js';
 import { getDashboardTasks } from './data/household.js';
 
-const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold, recipes: renderRecipes, schedule: renderSchedule, 'family-meeting': renderFamilyMeeting, risk: renderRisk, spiritual: renderSpiritual, health: renderHealth, 'family-social': renderFamilySocial, career: renderCareer, parenting: renderParenting, 'assets-future': renderAssetFuture };
+const MODULE_RENDERERS = { financial: renderFinancial, purchasing: renderPurchasing, household: renderHousehold, recipes: renderRecipes, routines: renderRoutines, schedule: renderSchedule, 'family-meeting': renderFamilyMeeting, risk: renderRisk, spiritual: renderSpiritual, health: renderHealth, 'family-social': renderFamilySocial, career: renderCareer, parenting: renderParenting, 'assets-future': renderAssetFuture };
 
 export { showToast, loadingState, emptyState, pageHeader };
 

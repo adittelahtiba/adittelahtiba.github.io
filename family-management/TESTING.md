@@ -205,3 +205,19 @@
 ## AD. Resep cemilan (migration 020)
 - [ ] Migration 020 berhasil; `020_recipes_snacks.test.sql` → `PASS RC1`–`RC3`.
 - [ ] `seed_recipes_snacks.sql` → 12 resep cemilan; dijalankan ulang tidak menggandakan. Tab **Cemilan** menampilkan semuanya (Cimol Kentang, Pisang Goreng, Tempe Mendoan, dst.).
+
+## AE. Jam pada Household (migration 021)
+- [ ] Migration 021 berhasil; `021_household_time.test.sql` → `PASS HT1`–`HT3`; `005_household.test.sql` tetap lolos.
+- [ ] Tugas Baru punya kolom **Jam** (opsional); tersimpan dan tampil di bawah tanggal tenggat. Mengisi jam tanpa tenggat ditolak dengan pesan jelas.
+- [ ] Jadwal Perawatan punya kolom **Jam**; tampil di daftar.
+- [ ] Tugas harian bertenggat hari ini jam 07.30 → saat diselesaikan, tugas berikutnya (besok) ikut berjam 07.30.
+- [ ] Dashboard "Hari Ini & Terlambat" menampilkan jam pada tugas/perawatan yang berjam dan mengurutkannya.
+
+## AF. Rutinitas (migration 022)
+- [ ] Migration 022 berhasil; `022_routines.test.sql` → `PASS RT1`–`RT5`.
+- [ ] Menu **Rutinitas** muncul di navigasi dan dashboard. Tab Jadwal → "Template rotasi 4 hari" membuat Leg Day, Upper Body Day, Cardio Day, Rest Day (masing-masing tiap 4 hari, berurutan harinya, jam sesuai pilihan).
+- [ ] Tab Hari Ini menampilkan rutinitas hari ini berurutan jam, dan 7 hari ke depan benar (satu jenis per hari pada rotasi).
+- [ ] Tombol Selesai / Lewati mencatat; Batalkan menghapus catatan; beberapa hari berturut-turut "Selesai" memunculkan lencana berturut-turut.
+- [ ] Rutinitas baru tiap 1 hari dan tiap 3 hari muncul pada hari yang tepat; Jeda menyembunyikannya dari Hari Ini dan dashboard.
+- [ ] Rutinitas yang belum dicatat muncul di dashboard "Hari ini" lengkap dengan jam; yang sudah selesai/dilewati hilang.
+- [ ] **Privasi:** akun pasangan tidak melihat rutinitas maupun catatan Anda, juga tidak di dashboard-nya.

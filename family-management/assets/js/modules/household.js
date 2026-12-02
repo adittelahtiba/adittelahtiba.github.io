@@ -17,6 +17,7 @@ const TASK_CATEGORIES = ['Kebersihan', 'Memasak', 'Cucian', 'Perawatan', 'Admini
 const ASSET_CATEGORIES = ['Elektronik', 'Perabot', 'Dapur', 'Kendaraan', 'Dokumen', 'Perhiasan', 'Lainnya'];
 const MAINT_TYPES = ['Servis rutin', 'Perbaikan', 'Penggantian', 'Pembersihan', 'Inspeksi'];
 
+const hhmm = (t) => (t ? String(t).slice(0, 5) : '');
 const opt = (value, label, selected = false) => `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(label)}</option>`;
 const badge = (pair) => `<span class="badge text-bg-${pair[1]}">${escapeHtml(pair[0])}</span>`;
 const numOrNull = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
@@ -105,7 +106,7 @@ export async function renderHousehold(root, ctx) {
         <thead><tr><th>Tugas</th><th>Penanggung jawab</th><th>Tenggat</th><th>Prioritas</th><th>Status</th><th class="text-end">Aksi</th></tr></thead><tbody>
         ${rows.map((t) => `<tr><td><div class="fw-bold">${escapeHtml(t.title)}</div><small class="text-muted">${escapeHtml(t.category ?? '')}${t.recurrence !== 'none' ? ` <i class="bi bi-arrow-repeat" title="${escapeHtml(RECURRENCE[t.recurrence])}"></i> ${escapeHtml(RECURRENCE[t.recurrence])}` : ''}</small></td>
           <td>${escapeHtml(memberName(t.assigned_to))}</td>
-          <td class="text-nowrap ${isOpen(t) && t.due_date && t.due_date < today ? 'text-danger fw-bold' : ''}">${escapeHtml(fmtDate(t.due_date))}</td>
+          <td class="text-nowrap ${isOpen(t) && t.due_date && t.due_date < today ? 'text-danger fw-bold' : ''}">${escapeHtml(fmtDate(t.due_date))}${t.due_date && t.due_time ? `<div class="small fw-normal text-muted">${escapeHtml(hhmm(t.due_time))}</div>` : ''}</td>
           <td>${badge(PRIORITY[t.priority])}</td><td>${badge(TASK_STATUS[t.status])}</td>
           ${rowActions(t.id, { done: isOpen(t) ? 'complete' : null })}</tr>`).join('')}</tbody></table></div>`
         : emptyState({ icon: 'bi-list-check', title: 'Tidak ada tugas', text: all.length ? 'Tidak ada tugas untuk filter ini.' : 'Catat tugas rumah, termasuk yang berulang (mingguan, bulanan, dll.).' })}</div></div>${datalist('dlTaskCat', TASK_CATEGORIES)}`;
@@ -133,18 +134,21 @@ export async function renderHousehold(root, ctx) {
           <div class="col-sm-6"><label class="form-label" for="tPri">Prioritas</label><select class="form-select" id="tPri" name="priority">${Object.entries(PRIORITY).map(([k, v]) => opt(k, v[0], (task?.priority ?? 'medium') === k)).join('')}</select></div>
           <div class="col-sm-6"><label class="form-label" for="tRec">Pengulangan</label><select class="form-select" id="tRec" name="recurrence">${Object.entries(RECURRENCE).map(([k, v]) => opt(k, v, (task?.recurrence ?? 'none') === k)).join('')}</select></div></div>
         <div class="row g-3 mb-3">
-          <div class="col-sm-6"><label class="form-label" for="tStart">Mulai</label><input class="form-control" id="tStart" name="start_date" type="date" value="${escapeHtml(task?.start_date ?? '')}"></div>
-          <div class="col-sm-6"><label class="form-label" for="tDue">Tenggat</label><input class="form-control" id="tDue" name="due_date" type="date" value="${escapeHtml(task?.due_date ?? '')}"></div></div>
+          <div class="col-sm-4"><label class="form-label" for="tStart">Mulai</label><input class="form-control" id="tStart" name="start_date" type="date" value="${escapeHtml(task?.start_date ?? '')}"></div>
+          <div class="col-sm-4"><label class="form-label" for="tDue">Tenggat</label><input class="form-control" id="tDue" name="due_date" type="date" value="${escapeHtml(task?.due_date ?? '')}"></div>
+          <div class="col-sm-4"><label class="form-label" for="tTime">Jam <span class="text-muted small">(opsional)</span></label><input class="form-control" id="tTime" name="due_time" type="time" value="${escapeHtml(hhmm(task?.due_time))}"></div></div>
         ${task ? `<div class="mb-3"><label class="form-label" for="tStatus">Status</label><select class="form-select" id="tStatus" name="status">${Object.entries(TASK_STATUS).map(([k, v]) => opt(k, v[0], task.status === k)).join('')}</select></div>` : ''}
         <div class="mb-1"><label class="form-label" for="tNotes">Catatan</label><textarea class="form-control" id="tNotes" name="notes" rows="2" maxlength="500">${escapeHtml(task?.notes ?? '')}</textarea></div>`,
       onSubmit: async (f) => {
         const d = new FormData(f);
         const start = d.get('start_date') || null;
         const due = d.get('due_date') || null;
+        const dueTime = d.get('due_time') || null;
+        if (dueTime && !due) throw Object.assign(new Error('time'), { userMessage: 'Isi tanggal tenggat bila memakai jam.' });
         if (start && due && due < start) throw Object.assign(new Error('range'), { userMessage: 'Tenggat tidak boleh lebih awal dari tanggal mulai.' });
         const payload = {
           title: d.get('title').trim(), category: d.get('category').trim() || null, assigned_to: d.get('assigned_to') || null,
-          priority: d.get('priority'), recurrence: d.get('recurrence'), start_date: start, due_date: due, notes: d.get('notes').trim() || null,
+          priority: d.get('priority'), recurrence: d.get('recurrence'), start_date: start, due_date: due, due_time: dueTime, notes: d.get('notes').trim() || null,
         };
         if (task) { payload.status = d.get('status'); await api.tasks.update(task.id, payload); } else await api.tasks.create(payload);
         showToast(task ? 'Tugas diperbarui.' : 'Tugas ditambahkan.');
@@ -242,7 +246,7 @@ export async function renderHousehold(root, ctx) {
       <div class="card"><div class="card-body">${rows.length ? `<div class="table-responsive"><table class="table align-middle mb-0">
         <thead><tr><th>Perawatan</th><th>Tanggal</th><th>Penanggung jawab</th><th class="text-end">Biaya</th><th>Status</th><th class="text-end">Aksi</th></tr></thead><tbody>
         ${rows.map((m) => `<tr><td><div class="fw-bold">${escapeHtml(m.title)}</div><small class="text-muted">${escapeHtml([m.maintenance_type, m.asset_id ? assetName(m.asset_id) : ''].filter(Boolean).join(' · '))}</small></td>
-          <td class="text-nowrap ${isOpen(m) && m.scheduled_date < today ? 'text-danger fw-bold' : ''}">${escapeHtml(fmtDate(m.status === 'completed' && m.completed_date ? m.completed_date : m.scheduled_date))}</td>
+          <td class="text-nowrap ${isOpen(m) && m.scheduled_date < today ? 'text-danger fw-bold' : ''}">${escapeHtml(fmtDate(m.status === 'completed' && m.completed_date ? m.completed_date : m.scheduled_date))}${m.scheduled_time && m.status !== 'completed' ? `<div class="small fw-normal text-muted">${escapeHtml(hhmm(m.scheduled_time))}</div>` : ''}</td>
           <td>${escapeHtml(memberName(m.assigned_to))}</td>
           <td class="text-end text-nowrap">${escapeHtml(formatRupiah(m.status === 'completed' && m.actual_cost != null ? m.actual_cost : m.estimated_cost))}</td>
           <td>${badge(MAINT_STATUS[m.status])}</td>${rowActions(m.id, { done: isOpen(m) ? 'complete' : null })}</tr>`).join('')}</tbody></table></div>`
@@ -266,8 +270,9 @@ export async function renderHousehold(root, ctx) {
           <div class="col-sm-6"><label class="form-label" for="mType">Jenis</label><input class="form-control" id="mType" name="maintenance_type" list="dlMaintType" maxlength="40" value="${escapeHtml(m?.maintenance_type ?? '')}"></div>
           <div class="col-sm-6"><label class="form-label" for="mAsset">Barang terkait</label><select class="form-select" id="mAsset" name="asset_id">${opt('', '— Tidak ada —', !m?.asset_id)}${assetList.map((a) => opt(a.id, a.name, a.id === m?.asset_id)).join('')}</select></div></div>
         <div class="row g-3 mb-3">
-          <div class="col-sm-6"><label class="form-label" for="mDate">Tanggal</label><input class="form-control" id="mDate" name="scheduled_date" type="date" value="${escapeHtml(m?.scheduled_date ?? '')}" required></div>
-          <div class="col-sm-6"><label class="form-label" for="mCost">Estimasi biaya (Rp)</label><input class="form-control" id="mCost" name="estimated_cost" type="number" min="0" step="0.01" value="${escapeHtml(m?.estimated_cost ?? '')}"></div></div>
+          <div class="col-sm-4"><label class="form-label" for="mDate">Tanggal</label><input class="form-control" id="mDate" name="scheduled_date" type="date" value="${escapeHtml(m?.scheduled_date ?? '')}" required></div>
+          <div class="col-sm-3"><label class="form-label" for="mTime">Jam</label><input class="form-control" id="mTime" name="scheduled_time" type="time" value="${escapeHtml(hhmm(m?.scheduled_time))}"></div>
+          <div class="col-sm-5"><label class="form-label" for="mCost">Estimasi biaya (Rp)</label><input class="form-control" id="mCost" name="estimated_cost" type="number" min="0" step="0.01" value="${escapeHtml(m?.estimated_cost ?? '')}"></div></div>
         <div class="row g-3 mb-3">
           <div class="col-sm-6"><label class="form-label" for="mAssign">Penanggung jawab</label><select class="form-select" id="mAssign" name="assigned_to">${memberOptions(m?.assigned_to)}</select></div>
           ${m ? `<div class="col-sm-6"><label class="form-label" for="mStatus">Status</label><select class="form-select" id="mStatus" name="status">${Object.entries(MAINT_STATUS).map(([k, v]) => opt(k, v[0], m.status === k)).join('')}</select></div>` : ''}</div>
@@ -276,7 +281,7 @@ export async function renderHousehold(root, ctx) {
         const d = new FormData(f);
         const payload = {
           title: d.get('title').trim(), maintenance_type: d.get('maintenance_type').trim() || null, asset_id: d.get('asset_id') || null,
-          scheduled_date: d.get('scheduled_date'), estimated_cost: numOrNull(d.get('estimated_cost')), assigned_to: d.get('assigned_to') || null,
+          scheduled_date: d.get('scheduled_date'), scheduled_time: d.get('scheduled_time') || null, estimated_cost: numOrNull(d.get('estimated_cost')), assigned_to: d.get('assigned_to') || null,
           notes: d.get('notes').trim() || null,
         };
         if (m) { payload.status = d.get('status'); await api.maintenance.update(m.id, payload); } else await api.maintenance.create(payload);

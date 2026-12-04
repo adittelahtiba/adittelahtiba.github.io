@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -22,8 +23,15 @@
             --radius: 14px;
             --safe-b: env(safe-area-inset-bottom, 0px);
         }
-        * { box-sizing: border-box; }
-        html { -webkit-text-size-adjust: 100%; }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
         body {
             margin: 0;
             background: var(--bg);
@@ -33,115 +41,436 @@
             line-height: 1.45;
             padding-bottom: calc(96px + var(--safe-b));
         }
-        button, input, select { font: inherit; color: inherit; }
-        button { cursor: pointer; }
-        :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-        .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+        button,
+        input,
+        select {
+            font: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 2px;
+        }
+
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 14px;
+        }
 
         /* Header */
         .top {
             padding: 16px 0 14px;
         }
-        .top h1 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: .01em; }
-        .top p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+
+        .top h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: .01em;
+        }
+
+        .top p {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: .9rem;
+        }
 
         /* Filter pemilik (paling atas) */
         .owner-filter {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            padding: 4px;
             margin-top: calc(10px + env(safe-area-inset-top, 0px));
-            background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
         }
+
         .owner-filter button {
-            min-height: 44px; padding: 0 6px; border: 0; border-radius: 10px; background: transparent;
-            color: var(--muted); font-weight: 600; font-size: .9rem; line-height: 1.15;
+            min-height: 44px;
+            padding: 0 6px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: .9rem;
+            line-height: 1.15;
             transition: background .15s, color .15s;
         }
-        .owner-filter button small { display: block; font-weight: 500; font-size: .72rem; opacity: .8; font-variant-numeric: tabular-nums; }
-        .owner-filter button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
+
+        .owner-filter button small {
+            display: block;
+            font-weight: 500;
+            font-size: .72rem;
+            opacity: .8;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .owner-filter button[aria-pressed="true"] {
+            background: var(--gold);
+            color: var(--gold-ink);
+        }
 
         /* Statistik */
-        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-        .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
-        .stat b { display: block; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-        .stat span { color: var(--muted); font-size: .78rem; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 10px 12px;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 1.35rem;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: .78rem;
+        }
 
         /* Form tambah / ubah */
-        .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 14px; }
-        .panel.editing { border-color: var(--gold); }
-        .panel-title { margin: 0 0 8px; font-size: .9rem; font-weight: 600; color: var(--muted); }
-        .panel.editing .panel-title { color: var(--gold); }
-        .field {
-            width: 100%; min-height: 48px; padding: 0 14px;
-            background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
-            font-size: 16px; /* cegah zoom otomatis di iOS */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 12px;
+            margin-bottom: 14px;
         }
-        .field::placeholder { color: #67739a; }
-        .form-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+        .panel.editing {
+            border-color: var(--gold);
+        }
+
+        .panel-title {
+            margin: 0 0 8px;
+            font-size: .9rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .panel.editing .panel-title {
+            color: var(--gold);
+        }
+
+        .field {
+            width: 100%;
+            min-height: 48px;
+            padding: 0 14px;
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            font-size: 16px;
+            /* cegah zoom otomatis di iOS */
+        }
+
+        .field::placeholder {
+            color: #67739a;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
 
         .btn {
-            min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line);
-            background: var(--surface-2); font-weight: 600; font-size: .9rem; white-space: nowrap;
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+            font-weight: 600;
+            font-size: .9rem;
+            white-space: nowrap;
             transition: background .15s, transform .05s;
         }
-        .btn:active { transform: scale(.98); }
-        .btn-primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); flex: 1; }
-        .btn-primary:disabled { opacity: .6; }
-        .btn-danger { color: var(--danger); }
-        .btn-sm { min-height: 40px; padding: 0 12px; font-size: .85rem; }
+
+        .btn:active {
+            transform: scale(.98);
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--gold-ink);
+            flex: 1;
+        }
+
+        .btn-primary:disabled {
+            opacity: .6;
+        }
+
+        .btn-danger {
+            color: var(--danger);
+        }
+
+        .btn-sm {
+            min-height: 40px;
+            padding: 0 12px;
+            font-size: .85rem;
+        }
 
         /* Pencarian & urutan */
-        .tools { display: flex; gap: 8px; margin-bottom: 10px; position: sticky; top: 0; z-index: 5; padding: 8px 0; background: linear-gradient(var(--bg) 80%, transparent); }
-        .tools .field { flex: 1; min-width: 0; }
-        .tools select.field { flex: 0 0 auto; width: auto; padding-right: 10px; }
+        .tools {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            padding: 8px 0;
+            background: linear-gradient(var(--bg) 80%, transparent);
+        }
+
+        .tools .field {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tools select.field {
+            flex: 0 0 auto;
+            width: auto;
+            padding-right: 10px;
+        }
 
         /* Daftar tamu */
-        .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-        .guest { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
-        .guest-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-        .guest-name { margin: 0; font-size: 1.02rem; font-weight: 650; overflow-wrap: anywhere; }
-        .guest-meta { margin: 2px 0 0; color: var(--muted); font-size: .8rem; }
-        .opens { flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--surface-2); color: var(--muted); }
-        .opens.seen { background: rgba(111, 211, 160, .14); color: var(--ok); }
-        .guest-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-        .guest-actions .row2 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .copy { background: rgba(217, 184, 108, .12); border-color: rgba(217, 184, 108, .45); color: var(--gold); }
+        .list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 10px;
+        }
 
-        .empty { text-align: center; color: var(--muted); padding: 36px 10px; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); }
-        .skeleton { height: 108px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); animation: pulse 1.2s ease-in-out infinite; }
-        @keyframes pulse { 50% { opacity: .55; } }
+        .guest {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 12px;
+        }
+
+        .guest-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .guest-name {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .guest-meta {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .opens {
+            flex: 0 0 auto;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 600;
+            background: var(--surface-2);
+            color: var(--muted);
+        }
+
+        .opens.seen {
+            background: rgba(111, 211, 160, .14);
+            color: var(--ok);
+        }
+
+        .guest-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .guest-actions .row2 {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .hide-flag {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: .74rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            background: var(--surface-2);
+            color: var(--muted);
+        }
+
+        .hide-flag.hidden-guest {
+            background: rgba(255, 138, 138, .14);
+            color: var(--danger);
+        }
+
+        .guest.is-hidden {
+            border-style: dashed;
+        }
+
+        .field-label {
+            display: block;
+            margin: 10px 0 4px;
+            font-size: .8rem;
+            color: var(--muted);
+        }
+
+        select.field {
+            appearance: auto;
+        }
+
+        .copy {
+            background: rgba(217, 184, 108, .12);
+            border-color: rgba(217, 184, 108, .45);
+            color: var(--gold);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 36px 10px;
+            background: var(--surface);
+            border: 1px dashed var(--line);
+            border-radius: var(--radius);
+        }
+
+        .skeleton {
+            height: 108px;
+            border-radius: var(--radius);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .55;
+            }
+        }
 
         /* Toast */
         .toast {
-            position: fixed; left: 50%; bottom: calc(18px + var(--safe-b)); transform: translate(-50%, 20px);
-            max-width: calc(100% - 28px); padding: 12px 16px; border-radius: 12px;
-            background: #243152; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
-            font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 30;
+            position: fixed;
+            left: 50%;
+            bottom: calc(18px + var(--safe-b));
+            transform: translate(-50%, 20px);
+            max-width: calc(100% - 28px);
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #243152;
+            border: 1px solid var(--line);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+            font-size: .9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s, transform .2s;
+            z-index: 30;
         }
-        .toast.show { opacity: 1; transform: translate(-50%, 0); }
-        .toast.error { border-color: var(--danger); color: var(--danger); }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
 
         /* Dialog hapus */
         dialog {
-            border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text);
-            width: min(92vw, 380px); padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--surface);
+            color: var(--text);
+            width: min(92vw, 380px);
+            padding: 20px;
         }
-        dialog::backdrop { background: rgba(5, 8, 16, .7); }
-        dialog h2 { margin: 0 0 6px; font-size: 1.1rem; }
-        dialog p { margin: 0 0 16px; color: var(--muted); overflow-wrap: anywhere; }
-        dialog .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        dialog .btn-confirm { background: #d95757; border-color: #d95757; color: #fff; }
+
+        dialog::backdrop {
+            background: rgba(5, 8, 16, .7);
+        }
+
+        dialog h2 {
+            margin: 0 0 6px;
+            font-size: 1.1rem;
+        }
+
+        dialog p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+
+        dialog .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        dialog .btn-confirm {
+            background: #d95757;
+            border-color: #d95757;
+            color: #fff;
+        }
 
         @media (min-width: 560px) {
-            body { font-size: 16px; }
-            .guest-actions { grid-template-columns: auto auto 1fr; }
-            .guest-actions .row2 { grid-column: auto; justify-self: end; }
+            body {
+                font-size: 16px;
+            }
+
+            .guest-actions {
+                grid-template-columns: auto auto 1fr;
+            }
+
+            .guest-actions .row2 {
+                grid-column: auto;
+                justify-self: end;
+            }
         }
+
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation: none !important; transition: none !important; }
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
+
 <body>
     <main class="wrap">
         <div id="ownerFilter" class="owner-filter" role="group" aria-label="Filter tamu berdasarkan pembuat">
@@ -165,6 +494,11 @@
         <form id="guestForm" class="panel" autocomplete="off">
             <h2 id="panelTitle" class="panel-title">Tambah tamu</h2>
             <input id="guestName" class="field" type="text" placeholder="Nama tamu" enterkeyhint="done" required />
+            <label class="field-label" for="isHide">is_hide</label>
+            <select id="isHide" class="field">
+                <option value="0" selected>0 – Tampil</option>
+                <option value="1">1 – Hide (disembunyikan)</option>
+            </select>
             <div class="form-actions">
                 <button id="submitBtn" type="submit" class="btn btn-primary">Tambah tamu</button>
                 <button id="cancelBtn" type="button" class="btn" hidden>Batal</button>
@@ -205,7 +539,7 @@
         };
 
         const $ = (id) => document.getElementById(id);
-        const guestForm = $('guestForm'), guestNameInput = $('guestName'), guestListEl = $('guestList');
+        const guestForm = $('guestForm'), guestNameInput = $('guestName'), isHideInput = $('isHide'), guestListEl = $('guestList');
         const submitBtn = $('submitBtn'), cancelBtn = $('cancelBtn'), panel = guestForm, panelTitle = $('panelTitle');
         const searchEl = $('search'), sortEl = $('sort'), toastEl = $('toast');
         const deleteDialog = $('deleteDialog');
@@ -214,9 +548,9 @@
         let ownerFilter = 'all';
         const ownerFilterEl = $('ownerFilter');
 
-        // is_hide = 1 → tamu disembunyikan: tidak ditampilkan & tidak masuk hitungan
-        function isHidden(g) {
-            return g.is_hide === true || Number(g.is_hide) === 1;
+        // is_hide: 1 = hide, 0 = tampil (data tetap ditampilkan di halaman ini)
+        function hideValue(g) {
+            return (g.is_hide === true || Number(g.is_hide) === 1) ? 1 : 0;
         }
 
         function ownerOf(g) {
@@ -261,22 +595,32 @@
             });
         }
 
+        // Unicode Bold agar teks tebal tetap terlihat di WhatsApp, Telegram, dan Instagram.
+        function toUnicodeBold(value) {
+            return [...String(value ?? '')].map(char => {
+                const code = char.codePointAt(0);
+                if (code >= 65 && code <= 90) return String.fromCodePoint(0x1D400 + code - 65);
+                if (code >= 97 && code <= 122) return String.fromCodePoint(0x1D41A + code - 97);
+                if (code >= 48 && code <= 57) return String.fromCodePoint(0x1D7CE + code - 48);
+                return char;
+            }).join('');
+        }
+
         function buildGuestChatTemplate(guestName, lang = 'id') {
             const safeName = String(guestName || '').trim();
+            const boldRecipient = `Bapak/Ibu/Saudara/i ${toUnicodeBold(safeName)}`;
+            const boldCouple = toUnicodeBold('Ryka & Adit');
             const guestParam = safeName.replace(/\s+/g, '+');
             const inviteUrl = `https://ryka-adit.my.id/?to=${guestParam}&language=${lang}`;
 
             return `Assalamu’alaikum Warahmatullahi Wabarakatuh\n\n` +
-                `Dengan memohon rahmat dan ridho Allah SWT, serta tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i ${safeName} untuk hadir dan memberikan doa restu pada acara pernikahan kami.\n\n` +
-                `💍 Ryka & Adit 💍\n\n` +
-                `Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan turut menyaksikan momen istimewa dalam hidup kami.\n\n` +
-                `📖 Detail acara serta lokasi dapat dilihat melalui undangan digital berikut:\n\n` +
-                `🔗 ${inviteUrl}\n\n` +
-                `Mohon maaf apabila terdapat kesalahan penulisan nama atau gelar dalam undangan digital ini.\n\n` +
-                `Atas perhatian, kehadiran, serta doa restu Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.\n\n` +
+                `Dengan memohon rahmat dan rida Allah SWT, kami mengundang ${boldRecipient} untuk hadir dan memberikan doa restu pada pernikahan kami.\n\n` +
+                `💍 ${boldCouple} 💍\n\n` +
+                `📖 Undangan Digital:\n${inviteUrl}\n\n` +
+                `📍 Lokasi: Graha Sativa\n🗺️ Google Maps:\nhttps://maps.app.goo.gl/jw9wkwC3t4YLNb686\n\n` +
+                `Mohon maaf atas kekeliruan penulisan nama atau gelar. Atas kehadiran dan doa restunya, kami ucapkan terima kasih.\n\n` +
                 `Wassalamu’alaikum Warahmatullahi Wabarakatuh\n\n` +
-                `🙏 Hormat kami,\n` +
-                `Ryka & Adit`;
+                `Hormat kami,\n${boldCouple}`;
         }
 
         async function copyGuestChat(guest, lang) {
@@ -316,12 +660,14 @@
             guestListEl.innerHTML = rows.map(g => {
                 const count = Number(g.open_count) || 0;
                 const by = g.create_by ? ` · oleh ${escapeHtml(g.create_by)}` : '';
+                const hv = hideValue(g);
                 return `
-                <li class="guest">
+                <li class="guest ${hv === 1 ? 'is-hidden' : ''}">
                     <div class="guest-head">
                         <div>
                             <h3 class="guest-name">${escapeHtml(g.guest_name || '')}</h3>
                             <p class="guest-meta">${formatDate(g.created_at)}${by}</p>
+                            <span class="hide-flag ${hv === 1 ? 'hidden-guest' : ''}">is_hide=${hv} · ${hv === 1 ? 'Hide' : 'Tampil'}</span>
                         </div>
                         <span class="opens ${count > 0 ? 'seen' : ''}">${count > 0 ? `Dibuka ${count}×` : 'Belum dibuka'}</span>
                     </div>
@@ -342,7 +688,7 @@
             try {
                 const res = await fetch(`${API_BASE}/guest_list?select=id,created_at,create_by,guest_name,open_count,is_hide&order=created_at.desc`, { headers: HEADERS });
                 if (!res.ok) throw new Error('Failed to load guests');
-                guests = (await res.json()).filter(g => !isHidden(g));
+                guests = await res.json();
                 renderStats();
                 renderList();
             } catch (error) {
@@ -370,7 +716,7 @@
             const wasEditing = Boolean(editingId);
             submitBtn.disabled = true;
             try {
-                const payload = { guest_name: guestName, guest_name_lower: guestName.toLowerCase() };
+                const payload = { guest_name: guestName, guest_name_lower: guestName.toLowerCase(), create_by: 'Adit', is_hide: Number(isHideInput.value) === 1 ? 1 : 0 };
                 const url = wasEditing ? `${API_BASE}/guest_list?id=eq.${editingId}` : `${API_BASE}/guest_list`;
                 const res = await fetch(url, { method: wasEditing ? 'PATCH' : 'POST', headers: HEADERS, body: JSON.stringify(payload) });
                 if (!res.ok) throw new Error('Request failed');
@@ -389,6 +735,7 @@
         function prepareEdit(guest) {
             editingId = guest.id;
             guestNameInput.value = guest.guest_name || '';
+            isHideInput.value = String(hideValue(guest));
             panel.classList.add('editing');
             panelTitle.textContent = 'Ubah nama tamu';
             submitBtn.textContent = 'Simpan perubahan';
@@ -452,4 +799,5 @@
         fetchGuests();
     </script>
 </body>
+
 </html>

@@ -125,3 +125,4 @@ body { background: var(--ivory); font-family: var(--bs-body-font-family); }
 .alloc-panel { background: rgba(176, 138, 74, .08); border: 1px solid rgba(176, 138, 74, .35); border-radius: .5rem; padding: .75rem .9rem; }
 .alloc-panel .form-range::-webkit-slider-thumb { background: var(--gold, #B08A4A); }
 .alloc-panel .form-range::-moz-range-thumb { background: var(--gold, #B08A4A); }
+.scan-box { border: 1px dashed rgba(23, 43, 73, .35); border-radius: .5rem; padding: .75rem .9rem; background: rgba(23, 43, 73, .03); }

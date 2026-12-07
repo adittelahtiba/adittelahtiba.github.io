@@ -201,3 +201,9 @@ Catatan jujur: Edge Function sudah diuji dengan tiruan (otorisasi, pengelompokan
 ## Ide pengembangan lanjutan
 
 Pembayaran kewajiban yang otomatis membuat transaksi, pembersihan berkas yatim, ekspor data, dan preferensi jam sunyi per pengguna.
+
+## Scan struk (input pengeluaran dari foto)
+Di **Financial → Transaksi → Tambah Transaksi** ada tombol **Foto struk** / **Pilih dari galeri**. OCR (Tesseract.js, bahasa Indonesia) berjalan **di browser**:
+gambar tidak diunggah ke server dan tidak disimpan; hanya nominal total, tanggal, dan nama toko yang diisikan ke form untuk Anda periksa lalu simpan.
+Mesin OCR dan data bahasa (±10 MB) diunduh dari CDN saat pertama kali dipakai (perlu internet), lalu di-cache browser.
+Uji parser: `node tests/receipt-parse.test.mjs`.

@@ -3,6 +3,7 @@ import * as api from '../data/financial.js';
 import { escapeHtml, formatRupiah, formatDateID, currentMonth, todayISO } from '../utils.js';
 import { renderBudgets, renderFunds, renderObligations } from './financial-plan.js';
 import { allocationPanelHtml, bindAllocationSlider } from '../money.js';
+import { scanReceipt } from '../receipt-ocr.js';
 import { emptyState, loadingState, pageHeader, showToast, formModal, confirmDialog, dbErrorMessage } from '../ui.js';
 
 const ACCOUNT_TYPES = { bank: 'Bank', cash: 'Tunai', e_wallet: 'E-Wallet', other: 'Lainnya' };
@@ -358,6 +359,7 @@ export async function renderFinancial(root, ctx) {
     const { form } = formModal({
       title: tx ? 'Ubah Transaksi' : 'Tambah Transaksi',
       bodyHtml: `
+        ${tx ? '' : scanBoxHtml()}
         <div class="mb-3"><label class="form-label" for="fType">Jenis</label>
           <select class="form-select" id="fType" name="transaction_type" required>${opt('expense', 'Pengeluaran', type === 'expense')}${opt('income', 'Pemasukan', type === 'income')}</select></div>
         ${pickerHtml({ allocationId: tx?.allocation_id, categoryLabel: 'Kategori' })}
@@ -389,6 +391,52 @@ export async function renderFinancial(root, ctx) {
     });
     picker = wirePicker(form, { getType: () => form.querySelector('#fType').value, dateName: 'transaction_date', current: tx });
     form.querySelector('#fType').addEventListener('change', () => picker.onTypeChange());
+    if (!tx) wireScan(form);
+  }
+
+  /* ---------- scan struk (OCR di perangkat; gambar tidak disimpan) ---------- */
+  const scanBoxHtml = () => `<div class="scan-box mb-3" data-scan>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <label class="btn btn-outline-secondary btn-sm mb-0"><i class="bi bi-camera me-1"></i>Foto struk<input type="file" accept="image/*" capture="environment" hidden data-scan-input></label>
+        <label class="btn btn-outline-secondary btn-sm mb-0"><i class="bi bi-image me-1"></i>Pilih dari galeri<input type="file" accept="image/*" hidden data-scan-input></label>
+        <span class="small text-muted">Dibaca di perangkat ini; gambar tidak diunggah dan tidak disimpan.</span></div>
+      <div class="progress mt-2 d-none" style="height:.4rem" data-scan-progress><div class="progress-bar" style="width:0%"></div></div>
+      <div class="small mt-2" data-scan-status aria-live="polite"></div></div>`;
+
+  function wireScan(form) {
+    const box = form.querySelector('[data-scan]');
+    const status = box.querySelector('[data-scan-status]'); const bar = box.querySelector('[data-scan-progress]');
+    const inputs = [...box.querySelectorAll('[data-scan-input]')];
+    const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+    const setAmount = (v) => { form.elements.amount.value = String(v); fire(form.elements.amount, 'input'); };
+    const busy = (on) => { inputs.forEach((i) => { i.disabled = on; }); bar.classList.toggle('d-none', !on); };
+
+    inputs.forEach((input) => input.addEventListener('change', async () => {
+      const file = input.files?.[0]; input.value = '';
+      if (!file) return;
+      busy(true); status.className = 'small mt-2 text-muted'; status.textContent = 'Memulai…';
+      try {
+        const r = await scanReceipt(file, (p, msg) => { bar.firstElementChild.style.width = `${Math.round(p * 100)}%`; status.textContent = `${msg} ${Math.round(p * 100)}%`; });
+        if (!form.isConnected) return;
+        const type = form.querySelector('#fType');
+        if (type.value !== 'expense') { type.value = 'expense'; fire(type, 'change'); }
+        const found = [];
+        if (r.total) { setAmount(r.total); found.push(`total ${formatRupiah(r.total)}`); }
+        if (r.date) { form.elements.transaction_date.value = r.date; fire(form.elements.transaction_date, 'change'); found.push(`tanggal ${fmtDate(r.date)}`); }
+        if (r.merchant && !form.elements.description.value.trim()) { form.elements.description.value = r.merchant; found.push(`toko ${r.merchant}`); }
+        status.className = `small mt-2 ${found.length ? 'text-success' : 'text-warning-emphasis'}`;
+        status.innerHTML = found.length
+          ? `<i class="bi bi-check-circle me-1"></i>Terbaca: ${found.map(escapeHtml).join(', ')}. <strong>Periksa kembali sebelum menyimpan.</strong>`
+          : '<i class="bi bi-exclamation-triangle me-1"></i>Struk tidak terbaca. Coba foto lebih terang, lurus, dan tidak buram, atau isi manual.';
+        const others = r.candidates.filter((c) => c.value !== r.total);
+        if (others.length) {
+          status.insertAdjacentHTML('beforeend', `<div class="mt-1">Total lain? ${others.map((c) => `<button type="button" class="btn btn-sm btn-outline-secondary py-0 me-1" data-scan-cand="${c.value}">${escapeHtml(formatRupiah(c.value))}</button>`).join('')}</div>`);
+          status.querySelectorAll('[data-scan-cand]').forEach((b) => b.addEventListener('click', () => setAmount(b.dataset.scanCand)));
+        }
+      } catch (error) {
+        if (form.isConnected) { status.className = 'small mt-2 text-danger'; status.textContent = error.message || 'Gagal membaca struk.'; }
+      } finally { if (form.isConnected) busy(false); }
+    }));
   }
 
   function openTransferForm() {

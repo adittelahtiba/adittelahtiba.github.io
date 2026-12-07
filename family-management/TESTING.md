@@ -237,3 +237,12 @@
 - [ ] Form Anggaran: pilihan Periode memuat **Per N bulan**; kolom "Jumlah bulan per periode" hanya muncul saat itu dipilih; nilai di luar 2–120 ditolak.
 - [ ] Anggaran 3 bulan sekali bernominal Rp 900.000 tampil "Setiap 3 bulan", dengan "≈ Rp 300.000 / bulan", dan ikut menambah **Total anggaran per bulan** sebesar Rp 300.000 (total ÷ jumlah bulan).
 - [ ] Anggaran lama (mingguan/bulanan/tahunan) tidak berubah.
+
+## AI. Scan struk
+- [ ] `node tests/receipt-parse.test.mjs` → semua uji lulus.
+- [ ] Tambah Transaksi → **Foto struk** (di HP: kamera belakang) atau **Pilih dari galeri**: muncul progres "Membaca struk…"; pemakaian pertama lebih lama karena mengunduh mesin OCR.
+- [ ] Total, tanggal, dan nama toko terisi; label rupiah ikut berubah; jenis otomatis Pengeluaran; keterangan yang sudah Anda ketik tidak ditimpa.
+- [ ] Tombol "Total lain?" menampilkan angka alternatif; mengkliknya mengganti nominal.
+- [ ] Struk buram/bukan struk → pesan "Struk tidak terbaca…", form tetap bisa diisi manual. File non-gambar ditolak.
+- [ ] Tab Network (DevTools): tidak ada permintaan yang mengirim gambar ke Supabase; di database tidak ada kolom/berkas gambar.
+- [ ] Tanpa internet: pesan "Tidak dapat memuat mesin OCR…" dan form tetap berfungsi.

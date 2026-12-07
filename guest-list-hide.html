@@ -683,7 +683,7 @@
             const wasEditing = Boolean(editingId);
             submitBtn.disabled = true;
             try {
-                const payload = { guest_name: guestName, guest_name_lower: guestName.toLowerCase(), create_by: 'Adit' };
+                const payload = { guest_name: guestName, guest_name_lower: guestName.toLowerCase(), create_by: 'Ryka' };
                 const url = wasEditing ? `${API_BASE}/guest_list?id=eq.${editingId}` : `${API_BASE}/guest_list`;
                 const res = await fetch(url, { method: wasEditing ? 'PATCH' : 'POST', headers: HEADERS, body: JSON.stringify(payload) });
                 if (!res.ok) throw new Error('Request failed');

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hafalan Harian: Doa, Bacaan Shalat &amp; Akad</title>
+<meta name="claude:search" content="Halaman hafalan harian berisi teks Arab dan terjemahan Indonesia: doa iftitah, Al-Fatihah, bacaan ruku, i'tidal, sujud, duduk antara dua sujud, tahiyat, 10 surat terakhir Al-Qur'an, kalimat qabul akad nikah, dan doa setelah menikah. Ada fokus hari ini, centang sudah hafal dengan progres, dan mode tes yang menyamarkan Arab atau arti. Mirip kartu hafalan atau flashcard doa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fffdf6;--card:#ffffff;--ink:#1d2b26;--mute:#5d6b65;--line:#f0e4c4;--accent:#0b8a68;--accent-soft:#d7f5e9;--gold:#c27803;--ar:30px}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#ffefc2 0,#fffdf6 300px) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+h1{font:600 28px/1.15 Fraunces,Georgia,serif;margin:8px 0 4px;letter-spacing:-.01em}
+.date{color:var(--mute);font-size:14px;margin:0}
+.focus{margin:18px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#0b8a68,#18b88b);color:#fff;box-shadow:0 6px 18px rgba(11,138,104,.25);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.focus small{opacity:.85;display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.focus b{font:600 20px Fraunces,Georgia,serif}
+.focus button{background:rgba(255,255,255,.2);color:inherit;border:1.5px solid currentColor;border-radius:999px;padding:8px 16px;font:600 14px Inter;cursor:pointer}
+.prog{margin:0 0 14px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.prog p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:500 13px Inter;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+</style>
+<div class="wrap">
+  <h1>Hafalan Harian</h1>
+  <p class="date" id="today"></p>
+
+  <div class="focus" id="focus"></div>
+
+  <div class="prog">
+    <div class="bar"><i id="barfill"></i></div>
+    <p id="progtxt"></p>
+  </div>
+
+  <div class="tools" role="toolbar" aria-label="Pengaturan">
+    <button id="hideAr" aria-pressed="false">Sembunyikan Arab</button>
+    <button id="hideId" aria-pressed="false">Sembunyikan arti</button>
+    <button id="smaller" aria-label="Perkecil huruf Arab">A−</button>
+    <button id="bigger" aria-label="Perbesar huruf Arab">A+</button>
+    <button id="openAll">Buka semua</button>
+  </div>
+
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 12px;overflow:hidden;box-shadow:0 2px 8px rgba(194,120,3,.07)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
+summary::-webkit-details-marker{display:none}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:600 13px Fraunces,serif}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font:600 17px/1.25 Fraunces,Georgia,serif}
+.ttl span{font-size:13px;color:var(--mute)}
+.chk{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+details[open] summary{border-bottom:1px solid var(--line)}
+details.done .num{background:var(--accent);color:#fff}
+.body{padding:6px 16px 16px}
+.sec h3{margin:18px 0 2px;font:600 15px Inter;color:var(--gold)}
+.sec .note{margin:0 0 4px;font-size:13px;color:var(--mute)}
+.line{padding:14px 0;border-bottom:1px dashed var(--line)}
+.line:last-child{border-bottom:0}
+.ar{direction:rtl;text-align:right;font:400 var(--ar)/2 Amiri,"Traditional Arabic",serif;margin:0}
+.id{margin:6px 0 0;font-size:15px;color:var(--ink)}
+.say{margin:0;font:600 19px/1.5 Fraunces,Georgia,serif}
+.hide-ar .ar:not(.rev){filter:blur(9px);cursor:pointer;user-select:none}
+.hide-id .id:not(.rev){filter:blur(6px);cursor:pointer;user-select:none}
+.tip{margin-top:14px;font-size:13px;color:var(--mute)}
+</style>
+  <div id="list"></div>
+
+  <p class="tip">Tips: di mode sembunyikan, ketuk bagian yang buram untuk mengintip jawabannya. Centang “hafal” tersimpan di perangkat ini. Untuk bacaan akad, mohon dicek lagi bersama ustadz atau penghulu yang akan menikahkan.</p>
+</div>
+
+<script>
+var DATA=[
+{id:1,t:"Doa Iftitah",s:"Dibaca setelah takbiratul ihram",secs:[{lines:[
+{ar:"اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ",id:"Ya Allah, jauhkanlah antara aku dan kesalahan-kesalahanku sebagaimana Engkau jauhkan antara timur dan barat."},
+{ar:"اللَّهُمَّ نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ",id:"Ya Allah, bersihkanlah aku dari kesalahanku sebagaimana pakaian putih dibersihkan dari kotoran."},
+{ar:"اللَّهُمَّ اغْسِلْنِي مِنْ خَطَايَايَ بِالثَّلْجِ وَالْمَاءِ وَالْبَرَدِ",id:"Ya Allah, cucilah aku dari kesalahanku dengan salju, air, dan embun."}]}]},
+
+{id:2,t:"Al-Fatihah",s:"7 ayat, dibaca di setiap rakaat",secs:[{lines:[
+{ar:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",id:"Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."},
+{ar:"الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",id:"Segala puji bagi Allah, Tuhan semesta alam."},
+{ar:"الرَّحْمَٰنِ الرَّحِيمِ",id:"Yang Maha Pengasih, Maha Penyayang."},
+{ar:"مَالِكِ يَوْمِ الدِّينِ",id:"Pemilik hari pembalasan."},
+{ar:"إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",id:"Hanya kepada Engkau kami menyembah dan hanya kepada Engkau kami memohon pertolongan."},
+{ar:"اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",id:"Tunjukilah kami jalan yang lurus,"},
+{ar:"صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",id:"yaitu jalan orang-orang yang telah Engkau beri nikmat, bukan jalan mereka yang dimurkai dan bukan pula jalan mereka yang sesat."}]}]},
+
+{id:3,t:"Bacaan Ruku",s:"Dibaca 3 kali",secs:[{lines:[
+{ar:"سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",id:"Maha Suci Tuhanku Yang Maha Agung, dan dengan memuji-Nya."}]}]},
+
+{id:4,t:"Sami'allah dan Bacaan I'tidal",s:"Saat bangkit dari ruku, lalu berdiri tegak",secs:[
+{h:"Saat bangun dari ruku",lines:[{ar:"سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ",id:"Allah mendengar orang yang memuji-Nya."}]},
+{h:"Saat i'tidal (berdiri tegak)",lines:[{ar:"رَبَّنَا لَكَ الْحَمْدُ مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ",id:"Ya Tuhan kami, bagi-Mu segala puji, sepenuh langit, sepenuh bumi, dan sepenuh apa yang Engkau kehendaki sesudah itu."}]}]},
+
+{id:5,t:"Bacaan Sujud",s:"Dibaca 3 kali",secs:[{lines:[
+{ar:"سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ",id:"Maha Suci Tuhanku Yang Maha Tinggi, dan dengan memuji-Nya."}]}]},
+
+{id:6,t:"Duduk di Antara Dua Sujud",s:"Doa permohonan ampun dan kebaikan, dipisah per kata",secs:[
+{h:"Per kata",lines:[
+{ar:"رَبِّ",id:"Wahai Tuhanku"},
+{ar:"اغْفِرْ",id:"ampunilah"},
+{ar:"لِي",id:"aku"},
+{ar:"وَارْحَمْنِي",id:"dan rahmatilah aku"},
+{ar:"وَاجْبُرْنِي",id:"dan cukupkanlah kekuranganku"},
+{ar:"وَارْفَعْنِي",id:"dan angkatlah derajatku"},
+{ar:"وَارْزُقْنِي",id:"dan berilah aku rezeki"},
+{ar:"وَاهْدِنِي",id:"dan berilah aku petunjuk"},
+{ar:"وَعَافِنِي",id:"dan berilah aku kesehatan"},
+{ar:"وَاعْفُ",id:"dan maafkanlah"},
+{ar:"عَنِّي",id:"aku"}]},
+{h:"Dibaca utuh",lines:[
+{ar:"رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي وَعَافِنِي وَاعْفُ عَنِّي",id:"Ya Tuhanku, ampunilah aku, rahmatilah aku, cukupkanlah kekuranganku, angkatlah derajatku, berilah aku rezeki, berilah aku petunjuk, berilah aku kesehatan, dan maafkanlah aku."}]}]},
+
+{id:7,t:"Tahiyat (Tasyahud)",s:"Tahiyat awal sampai syahadat, tahiyat akhir ditambah shalawat",secs:[
+{h:"Tahiyat",note:"Tahiyat awal berhenti sampai kalimat syahadat Rasul.",lines:[
+{ar:"التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ",id:"Segala penghormatan, keberkahan, shalawat, dan kebaikan hanya milik Allah."},
+{ar:"السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",id:"Semoga keselamatan, rahmat Allah, dan berkah-Nya tercurah kepadamu, wahai Nabi."},
+{ar:"السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ",id:"Semoga keselamatan tercurah kepada kami dan kepada hamba-hamba Allah yang saleh."},
+{ar:"أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",id:"Aku bersaksi bahwa tiada tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah utusan Allah."}]},
+{h:"Shalawat (tahiyat akhir)",lines:[
+{ar:"اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ",id:"Ya Allah, limpahkanlah rahmat kepada junjungan kami Muhammad dan keluarga beliau,"},
+{ar:"كَمَا صَلَّيْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ",id:"sebagaimana Engkau melimpahkan rahmat kepada Nabi Ibrahim dan keluarganya."},
+{ar:"وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ",id:"Dan limpahkanlah berkah kepada Nabi Muhammad dan keluarga beliau,"},
+{ar:"كَمَا بَارَكْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ",id:"sebagaimana Engkau melimpahkan berkah kepada Nabi Ibrahim dan keluarganya di seluruh alam. Sesungguhnya Engkau Maha Terpuji lagi Maha Mulia."}]}]},
+
+{id:8,t:"10 Surat Terakhir Al-Qur'an",s:"An-Nas sampai Al-Fil",secs:[
+{h:"105. Al-Fil",note:"5 ayat",lines:[
+{ar:"أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ",id:"Tidakkah engkau perhatikan bagaimana Tuhanmu telah bertindak terhadap pasukan bergajah?"},
+{ar:"أَلَمْ يَجْعَلْ كَيْدَهُمْ فِي تَضْلِيلٍ",id:"Bukankah Dia telah menjadikan tipu daya mereka sia-sia?"},
+{ar:"وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ",id:"Dan Dia mengirimkan kepada mereka burung yang berbondong-bondong,"},
+{ar:"تَرْمِيهِمْ بِحِجَارَةٍ مِنْ سِجِّيلٍ",id:"yang melempari mereka dengan batu dari tanah yang terbakar,"},
+{ar:"فَجَعَلَهُمْ كَعَصْفٍ مَأْكُولٍ",id:"sehingga mereka dijadikan-Nya seperti daun-daun yang dimakan ulat."}]},
+{h:"106. Quraisy",note:"4 ayat",lines:[
+{ar:"لِإِيلَافِ قُرَيْشٍ",id:"Karena kebiasaan orang-orang Quraisy,"},
+{ar:"إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ",id:"yaitu kebiasaan mereka bepergian pada musim dingin dan musim panas."},
+{ar:"فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ",id:"Maka hendaklah mereka menyembah Tuhan pemilik rumah ini (Ka'bah),"},
+{ar:"الَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ",id:"yang telah memberi makan mereka untuk menghilangkan lapar dan mengamankan mereka dari rasa takut."}]},
+{h:"107. Al-Ma'un",note:"7 ayat",lines:[
+{ar:"أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ",id:"Tahukah engkau orang yang mendustakan agama?"},
+{ar:"فَذَٰلِكَ الَّذِي يَدُعُّ الْيَتِيمَ",id:"Maka itulah orang yang menghardik anak yatim,"},
+{ar:"وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ",id:"dan tidak mendorong memberi makan orang miskin."},
+{ar:"فَوَيْلٌ لِلْمُصَلِّينَ",id:"Maka celakalah orang yang shalat,"},
+{ar:"الَّذِينَ هُمْ عَنْ صَلَاتِهِمْ سَاهُونَ",id:"yaitu orang-orang yang lalai terhadap shalatnya,"},
+{ar:"الَّذِينَ هُمْ يُرَاءُونَ",id:"yang berbuat riya,"},
+{ar:"وَيَمْنَعُونَ الْمَاعُونَ",id:"dan enggan memberikan bantuan."}]},
+{h:"108. Al-Kautsar",note:"3 ayat",lines:[
+{ar:"إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ",id:"Sungguh, Kami telah memberimu nikmat yang banyak."},
+{ar:"فَصَلِّ لِرَبِّكَ وَانْحَرْ",id:"Maka laksanakanlah shalat karena Tuhanmu, dan berkurbanlah."},
+{ar:"إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ",id:"Sungguh, orang yang membencimu dialah yang terputus."}]},
+{h:"109. Al-Kafirun",note:"6 ayat",lines:[
+{ar:"قُلْ يَا أَيُّهَا الْكَافِرُونَ",id:"Katakanlah (Muhammad), “Wahai orang-orang kafir!"},
+{ar:"لَا أَعْبُدُ مَا تَعْبُدُونَ",id:"Aku tidak akan menyembah apa yang kamu sembah,"},
+{ar:"وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ",id:"dan kamu bukan penyembah apa yang aku sembah."},
+{ar:"وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ",id:"Dan aku tidak pernah menjadi penyembah apa yang kamu sembah,"},
+{ar:"وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ",id:"dan kamu tidak pernah pula menjadi penyembah apa yang aku sembah."},
+{ar:"لَكُمْ دِينُكُمْ وَلِيَ دِينِ",id:"Untukmu agamamu, dan untukkulah agamaku.”"}]},
+{h:"110. An-Nasr",note:"3 ayat",lines:[
+{ar:"إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ",id:"Apabila telah datang pertolongan Allah dan kemenangan,"},
+{ar:"وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا",id:"dan engkau melihat manusia berbondong-bondong masuk agama Allah,"},
+{ar:"فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا",id:"maka bertasbihlah dengan memuji Tuhanmu dan mohonlah ampun kepada-Nya. Sungguh, Dia Maha Penerima tobat."}]},
+{h:"111. Al-Lahab",note:"5 ayat",lines:[
+{ar:"تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ",id:"Binasalah kedua tangan Abu Lahab, dan benar-benar binasa dia."},
+{ar:"مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ",id:"Tidaklah berguna baginya hartanya dan apa yang dia usahakan."},
+{ar:"سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ",id:"Kelak dia akan masuk ke dalam api yang bergejolak."},
+{ar:"وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ",id:"Dan istrinya pun, pembawa kayu bakar (penyebar fitnah)."},
+{ar:"فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ",id:"Di lehernya ada tali dari sabut yang dipintal."}]},
+{h:"112. Al-Ikhlas",note:"4 ayat",lines:[
+{ar:"قُلْ هُوَ اللَّهُ أَحَدٌ",id:"Katakanlah (Muhammad), “Dialah Allah, Yang Maha Esa."},
+{ar:"اللَّهُ الصَّمَدُ",id:"Allah tempat meminta segala sesuatu."},
+{ar:"لَمْ يَلِدْ وَلَمْ يُولَدْ",id:"Dia tidak beranak dan tidak pula diperanakkan,"},
+{ar:"وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",id:"dan tidak ada sesuatu yang setara dengan Dia.”"}]},
+{h:"113. Al-Falaq",note:"5 ayat",lines:[
+{ar:"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ",id:"Katakanlah, “Aku berlindung kepada Tuhan yang menguasai subuh (fajar),"},
+{ar:"مِنْ شَرِّ مَا خَلَقَ",id:"dari kejahatan makhluk yang Dia ciptakan,"},
+{ar:"وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ",id:"dan dari kejahatan malam apabila telah gelap gulita,"},
+{ar:"وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ",id:"dan dari kejahatan penyihir yang meniup pada buhul-buhul (talinya),"},
+{ar:"وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",id:"dan dari kejahatan orang yang dengki apabila dia dengki.”"}]},
+{h:"114. An-Nas",note:"6 ayat",lines:[
+{ar:"قُلْ أَعُوذُ بِرَبِّ النَّاسِ",id:"Katakanlah, “Aku berlindung kepada Tuhannya manusia,"},
+{ar:"مَلِكِ النَّاسِ",id:"Raja manusia,"},
+{ar:"إِلَٰهِ النَّاسِ",id:"sembahan manusia,"},
+{ar:"مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ",id:"dari kejahatan bisikan setan yang bersembunyi,"},
+{ar:"الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ",id:"yang membisikkan kejahatan ke dalam dada manusia,"},
+{ar:"مِنَ الْجِنَّةِ وَالنَّاسِ",id:"dari golongan jin dan manusia.”"}]}]},
+
+{id:9,t:"Qabul (Ijab Kabul) Nikah",s:"Calon istri: Ryka Nurdianti binti Supyandi",secs:[
+{h:"Ucapan dalam bahasa Indonesia",note:"Diucapkan dalam satu tarikan napas, setelah wali atau penghulu selesai mengucapkan ijab.",lines:[
+{say:"Saya terima nikah dan kawinnya Ryka Nurdianti binti Supyandi dengan mas kawin emas logam mulia seberat 15 gram, dibayar tunai."}]},
+{h:"Ucapan dalam bahasa Arab",lines:[
+{ar:"قَبِلْتُ نِكَاحَهَا وَتَزْوِيجَهَا لِنَفْسِي بِالْمَهْرِ الْمَذْكُورِ حَالًّا",id:"Saya terima nikahnya dan kawinnya untuk diri saya dengan mahar yang telah disebutkan, dibayar tunai."},
+{ar:"قَبِلْتُ نِكَاحَ رِيكَا نُورْدِيَانْتِي بِنْتِ سُوبْيَانْدِي وَتَزْوِيجَهَا لِنَفْسِي بِمَهْرِ خَمْسَةَ عَشَرَ جْرَامًا مِنَ الذَّهَبِ حَالًّا",id:"Saya terima nikah dan kawinnya Ryka Nurdianti binti Supyandi untuk diri saya, dengan mahar emas seberat 15 gram, dibayar tunai."}]}]},
+
+{id:10,t:"Doa Setelah Menikah",s:"Dibaca sambil meletakkan tangan di ubun-ubun istri",secs:[
+{h:"Doa saat memegang kepala istri",note:"Diriwayatkan Abu Dawud dan Ibnu Majah.",lines:[
+{ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ",id:"Ya Allah, aku memohon kepada-Mu kebaikannya dan kebaikan apa yang Engkau tetapkan pada tabiatnya,"},
+{ar:"وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ مَا جَبَلْتَهَا عَلَيْهِ",id:"dan aku berlindung kepada-Mu dari keburukannya dan keburukan apa yang Engkau tetapkan pada tabiatnya."}]},
+{h:"Tambahan: doa untuk pengantin",lines:[
+{ar:"بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",id:"Semoga Allah memberkahimu, melimpahkan berkah atasmu, dan mengumpulkan kalian berdua dalam kebaikan."}]}]}
+];
+
+/* pecah "10 Surat Terakhir" menjadi 10 kartu terpisah */
+DATA=DATA.reduce(function(out,d){
+  if(d.id!==8){out.push(d);return out}
+  d.secs.slice().reverse().forEach(function(s,i){
+    var m=s.h.match(/^(\d+)\.\s*(.+)$/);
+    out.push({id:"8."+(i+1),t:"Surat "+m[2],s:"Surat ke-"+m[1]+" · "+s.note,secs:[{lines:s.lines}]});
+  });
+  return out;
+},[]);
+
+var KEY="hafalan.done.v3", done={}, el=function(i){return document.getElementById(i)};
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+function build(){
+  var h="";
+  DATA.forEach(function(d){
+    h+='<details id="d'+d.id+'" class="'+(done[d.id]?'done':'')+'"><summary><span class="num">'+d.id+'</span><span class="ttl"><b>'+d.t+'</b><span>'+d.s+'</span></span>'+
+       '<label class="chk"><input type="checkbox" data-id="'+d.id+'"'+(done[d.id]?' checked':'')+'>Hafal</label></summary><div class="body">';
+    d.secs.forEach(function(s){
+      h+='<div class="sec">'+(s.h?'<h3>'+s.h+'</h3>':'')+(s.note?'<p class="note">'+s.note+'</p>':'');
+      s.lines.forEach(function(l){
+        h+='<div class="line">'+(l.ar?'<p class="ar" lang="ar" dir="rtl">'+l.ar+'</p>':'')+(l.say?'<p class="say">'+l.say+'</p>':'')+(l.id?'<p class="id">'+l.id+'</p>':'')+'</div>';
+      });
+      h+='</div>';
+    });
+    h+='</div></details>';
+  });
+  el("list").innerHTML=h;
+}
+function progress(){
+  var n=DATA.filter(function(d){return done[d.id]}).length;
+  el("barfill").style.width=(n*100/DATA.length)+"%";
+  el("progtxt").textContent=n+" dari "+DATA.length+" hafalan sudah hafal"+(n===DATA.length?". Alhamdulillah, semuanya selesai!":"");
+}
+function focusToday(){
+  var now=new Date(), start=new Date(now.getFullYear(),0,0), day=Math.floor((now-start)/864e5);
+  var pending=DATA.filter(function(d){return !done[d.id]});
+  var pool=pending.length?pending:DATA, d=pool[day%pool.length];
+  el("focus").innerHTML='<div><small>Fokus hari ini</small><b>'+d.id+'. '+d.t+'</b></div><button id="gofocus">Mulai hafalkan</button>';
+  el("gofocus").onclick=function(){var x=el("d"+d.id);x.open=true;x.scrollIntoView({behavior:"smooth",block:"start"})};
+}
+build();progress();focusToday();
+el("today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+el("list").addEventListener("click",function(e){
+  var t=e.target;
+  if(t.matches&&t.matches('input[type=checkbox]')){
+    e.stopPropagation();
+    var id=t.getAttribute("data-id");
+    if(t.checked)done[id]=1;else delete done[id];
+    t.closest("details").classList.toggle("done",t.checked);
+    save();progress();focusToday();return;
+  }
+  if(t.closest&&t.closest(".chk")){e.stopPropagation();return}
+  var r=t.closest&&t.closest(".ar,.id");
+  if(r)r.classList.toggle("rev");
+});
+function tog(btn,cls){
+  btn.onclick=function(){
+    var on=btn.getAttribute("aria-pressed")!=="true";
+    btn.setAttribute("aria-pressed",on);
+    document.body.classList.toggle(cls,on);
+    document.querySelectorAll(".rev").forEach(function(x){x.classList.remove("rev")});
+  };
+}
+tog(el("hideAr"),"hide-ar");tog(el("hideId"),"hide-id");
+var size=30;
+function setSize(v){size=Math.max(22,Math.min(52,v));document.documentElement.style.setProperty("--ar",size+"px")}
+el("smaller").onclick=function(){setSize(size-3)};
+el("bigger").onclick=function(){setSize(size+3)};
+var allOpen=false;
+el("openAll").onclick=function(){
+  allOpen=!allOpen;
+  document.querySelectorAll("details").forEach(function(d){d.open=allOpen});
+  el("openAll").textContent=allOpen?"Tutup semua":"Buka semua";
+};
+</script>
+</body>
+</html>

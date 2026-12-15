@@ -1703,6 +1703,7 @@ body>section:nth-of-type(even) .orn-divider::after,
 }
 
 .lb-close { top: 16px; right: 16px; }
+.lb-download { top: 16px; right: 70px; text-decoration: none; }
 .lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
 .lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
 
